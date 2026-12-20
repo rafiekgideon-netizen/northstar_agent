@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto'
 import { check, dictionary, fields, Problem, uuid } from './core'
 import { runtimePool } from './storage'
 
@@ -94,10 +95,11 @@ function setup(req: Request): Setup {
   return { url, key, db, origin, space, owner, email, secure: !local }
 }
 
-function name(c: Setup, kind: 'refresh' | 'access') {
+type CookieKind = 'refresh' | 'access' | 'pkce'
+function name(c: Setup, kind: CookieKind) {
   return (c.secure ? '__Host-' : '') + 'ns27_' + kind
 }
-function cookie(req: Request, c: Setup, k: 'refresh' | 'access') {
+function cookie(req: Request, c: Setup, k: CookieKind) {
   const n = name(c, k) + '='
   const vals = (req.headers.get('cookie') ?? '')
     .split(';')
@@ -108,24 +110,19 @@ function cookie(req: Request, c: Setup, k: 'refresh' | 'access') {
   check(v.length < 3850 && !/[^a-zA-Z0-9_.~-]/.test(v), 401, 'session')
   return v
 }
-function setCookies(r: Response, c: Setup, access = '', refresh = '') {
-  for (const [key, value] of [
-    ['access', access],
-    ['refresh', refresh],
-  ] as const) {
-    check(value.length < 3850 && !/[^a-zA-Z0-9_.~-]/.test(value), 503, 'cookie')
-    r.headers.append(
-      'Set-Cookie',
-      name(c, key) +
-        '=' +
-        value +
-        '; Path=/; HttpOnly; SameSite=Lax' +
-        (c.secure ? '; Secure' : '') +
-        '; Max-Age=' +
-        (value ? 604800 : 0),
-    )
-  }
+function setCookie(r: Response, c: Setup, kind: CookieKind, value: string) {
+  check(value.length < 3850 && !/[^a-zA-Z0-9_.~-]/.test(value), 503, 'cookie')
+  const ttl = kind === 'pkce' ? 900 : 604800
+  r.headers.append(
+    'Set-Cookie',
+    name(c, kind) + '=' + value + '; Path=/; HttpOnly; SameSite=Lax' +
+      (c.secure ? '; Secure' : '') + '; Max-Age=' + (value ? ttl : 0),
+  )
   return r
+}
+function setCookies(r: Response, c: Setup, access = '', refresh = '') {
+  setCookie(r, c, 'access', access)
+  return setCookie(r, c, 'refresh', refresh)
 }
 
 async function auth(
@@ -282,10 +279,18 @@ export async function authRequest(req: Request): Promise<Response> {
     if (action === 'recover') {
       fields(body, 'action email')
       limit('recover', 2)
+      // Return the same short-lived browser binding even for an unknown email.
+      // Neither the verifier nor the resulting Auth session is sent to JavaScript.
+      const verifier = randomBytes(32).toString('base64url')
       if (typeof body.email === 'string' && body.email.trim().toLowerCase() === c.email) {
-        await auth(c, 'recover', 'POST', { email: c.email }).catch(() => undefined)
+        const redirect = encodeURIComponent(c.origin + '/auth/callback')
+        await auth(c, 'recover?redirect_to=' + redirect, 'POST', {
+          email: c.email,
+          code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+          code_challenge_method: 's256',
+        }).catch(() => undefined)
       }
-      return success()
+      return setCookie(success(), c, 'pkce', verifier)
     }
     let pair: Record<string, unknown>
     if (action === 'refresh') {
@@ -307,19 +312,33 @@ export async function authRequest(req: Request): Promise<Response> {
       )
       pair = await auth(c, 'token?grant_type=password', 'POST', { email: c.email, password: body.password })
     } else if (action === 'confirm') {
-      fields(body, 'action tokenHash type password')
+      const pkce = Object.hasOwn(body, 'code')
+      fields(body, pkce ? 'action code type password' : 'action tokenHash type password')
       limit('confirm', 6)
       check(
-        (body.type === 'invite' || body.type === 'recovery') &&
-          typeof body.tokenHash === 'string' &&
-          /^[a-zA-Z0-9_-]{24,512}$/.test(body.tokenHash) &&
-          typeof body.password === 'string' &&
-          body.password.length >= 12 &&
-          body.password.length <= 256,
+        typeof body.password === 'string' && body.password.length >= 12 && body.password.length <= 256,
         422,
         'invalid',
       )
-      const verified = await auth(c, 'verify', 'POST', { type: body.type, token_hash: body.tokenHash })
+      let verified: Record<string, unknown>
+      if (pkce) {
+        check(body.type === 'recovery' && typeof body.code === 'string' && uuid.test(body.code), 422, 'invalid')
+        const verifier = cookie(req, c, 'pkce')
+        check(/^[A-Za-z0-9_-]{43}$/.test(verifier), 401, 'session')
+        verified = await auth(c, 'token?grant_type=pkce', 'POST', {
+          auth_code: body.code,
+          code_verifier: verifier,
+        })
+      } else {
+        check(
+          (body.type === 'invite' || body.type === 'recovery') &&
+            typeof body.tokenHash === 'string' &&
+            /^[a-zA-Z0-9_-]{24,512}$/.test(body.tokenHash),
+          422,
+          'invalid',
+        )
+        verified = await auth(c, 'verify', 'POST', { type: body.type, token_hash: body.tokenHash })
+      }
       check(typeof verified.access_token === 'string', 401, 'identity')
       const token = verified.access_token
       try {
@@ -328,7 +347,7 @@ export async function authRequest(req: Request): Promise<Response> {
       } finally {
         await auth(c, 'logout?scope=local', 'POST', undefined, token).catch(() => undefined)
       }
-      return setCookies(success(), c)
+      return setCookie(setCookies(success(), c), c, 'pkce', '')
     } else throw new Problem(400, 'action')
     check(
       typeof pair.access_token === 'string' &&
