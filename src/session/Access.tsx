@@ -10,6 +10,7 @@ import {
   trustedTransport,
   refreshSession,
   type CallbackResult,
+  type PasswordProof,
 } from './auth-client'
 import { devicePreview } from './deployment'
 import { Wordmark } from '@/ui/PillarIcon'
@@ -67,7 +68,7 @@ export function Access({
   const [finishingLogout, finish] = useState(false)
   const [logoutPending, markPending] = useState(false)
   const [pair, review] = useState<Pair | null>(null)
-  const token = useRef<string | undefined>(undefined)
+  const proof = useRef<PasswordProof | undefined>(undefined)
   const current = useRef<DurableRepository | null>(null)
   const pending = useRef(false)
   const epoch = useRef(0)
@@ -99,7 +100,7 @@ export function Access({
       void cleanupTemporaryDatabases()
       if (!deviceOnly && result) {
         if (result?.type === 'invite' || result?.type === 'recovery') {
-          token.current = result.token
+          proof.current = result
           view(result.type)
         } else {
           view('login')
@@ -163,7 +164,7 @@ export function Access({
     // previous view. Never overwrite a newer session chosen in a peer tab.
     function retire() {
       epoch.current++
-      token.current = undefined
+      proof.current = undefined
       current.current?.close()
       current.current = null
       attach(null)
@@ -203,7 +204,7 @@ export function Access({
       if (location.pathname !== '/auth/callback') return
       const result = handleAuthCallback()
       if (!result || devicePreview() || current.current) return
-      token.current = undefined
+      proof.current = undefined
       epoch.current++
       document.querySelector<HTMLFormElement>('main form')?.reset()
       if (pending.current || result.type === 'invalid') {
@@ -211,7 +212,7 @@ export function Access({
         say('This link is invalid or expired. Request a new link.')
         return
       }
-      token.current = result.token
+      proof.current = result
       say('')
       view(result.type)
     }
@@ -223,9 +224,9 @@ export function Access({
         const remote = await logout()
         if (!live || turn !== epoch.current) return
         markPending(false)
-        if (!current.current && !token.current) say(logoutMessage(remote))
+        if (!current.current && !proof.current) say(logoutMessage(remote))
       } catch {
-        if (live && turn === epoch.current && !current.current && !token.current) say(unconfirmed)
+        if (live && turn === epoch.current && !current.current && !proof.current) say(unconfirmed)
       }
     }
     addEventListener('online', reconnect)
@@ -305,7 +306,7 @@ export function Access({
         return
       }
       localStorage.removeItem(key)
-      token.current = undefined
+      proof.current = undefined
       enter(next)
     } catch {
       view('unavailable')
@@ -329,7 +330,7 @@ export function Access({
       if (step === 'forgot') {
         await requestPasswordRecovery(email).catch(() => null)
         if (epoch.current !== turn) return
-        say('If eligible, you will receive a recovery link. Check your inbox and wait 15 minutes before trying again.')
+        say('If eligible, you will receive a recovery link. Open the latest link in this same browser within 15 minutes and set your password straight away.')
         view('login')
         return
       }
@@ -346,9 +347,9 @@ export function Access({
         markPending(false)
       }
       if (step === 'invite' || step === 'recovery') {
-        if (!token.current) throw Error()
-        await confirmPassword(token.current, step, password)
-        token.current = undefined
+        if (proof.current?.type !== step) throw Error()
+        await confirmPassword(proof.current, password)
+        proof.current = undefined
         // Require a fresh credential exchange before admitting any workspace.
         if (epoch.current !== turn) return
         view('login')
@@ -393,7 +394,7 @@ export function Access({
       if (turn !== epoch.current) return
       say(
         step === 'invite' || step === 'recovery'
-          ? 'Could not verify access. Check your connection. If the link has expired, request a new one.'
+          ? 'Could not verify access. Check your connection. Use the same browser and request a new link if needed.'
           : 'Could not verify access. Check your connection, email and password.',
       )
     } finally {
@@ -483,7 +484,7 @@ export function Access({
               {creating
                 ? 'Choose a password of at least 12 characters for your private planner.'
                 : step === 'forgot'
-                  ? 'Enter the email address for your planner account.'
+                  ? 'Enter the email address for your planner account. Open the link in this same browser.'
                   : 'Only the planner owner can sign in.'}{' '}
               Use a trusted device. This browser stores records without encryption.
             </p>
@@ -519,7 +520,7 @@ export function Access({
               type="button"
               disabled={busy || finishingLogout}
               onClick={() => {
-                token.current = undefined
+                proof.current = undefined
                 view(step === 'login' || step === 'locked' ? 'forgot' : 'login')
                 say('')
               }}

@@ -56,6 +56,26 @@ test('Invitation and expired link are scrubbed before an account or worker is op
   await button(page, 'Open on-device planner').click()
   await expect(page.locator('.route')).toBeVisible()
 })
+test('Recovery code is scrubbed and only submitted after an explicit password choice', async ({ page }) => {
+  const code = '13579bdf-2468-4000-8000-000000000001'
+  const requests: unknown[] = []
+  await page.route('**/api/auth', async (route) => {
+    requests.push(route.request().postDataJSON())
+    return route.fulfill({ json: { ok: true } })
+  })
+  await page.goto('/auth/callback?code=' + code)
+  await expect(page.getByRole('heading', { name: 'Set a new password' })).toBeVisible()
+  await expect(page).toHaveURL(/\/auth\/callback$/)
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(code)
+  expect(await page.evaluate(async () => (await indexedDB.databases()).length)).toBe(0)
+  await page.getByLabel('New password').fill('synthetic-recovery-password')
+  expect(requests).toEqual([])
+  await button(page, 'Save password').click()
+  await expect(page.getByRole('status')).toContainText('Password saved. Sign in')
+  expect(requests).toEqual([{ action: 'confirm', type: 'recovery', code, password: 'synthetic-recovery-password' }])
+  await expect(button(page, 'Sign in')).toBeVisible()
+  await expect(page.locator('.route')).toHaveCount(0)
+})
 test('Two synthetic identities · separate saved work, multi-tab lock and denial on reconnect', async ({
   context,
   page,

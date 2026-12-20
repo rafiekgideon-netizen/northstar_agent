@@ -25,3 +25,8 @@ Before merging any later change to the production branch, establish whether it w
 For an incident, restore All Deployments protection under the approved containment plan and verify denial externally. Halt cloud writes and preserve unsent work. If required, restore a previously verified protected build. For a fresh project with no prior build, keep access closed. Confirm effective flags after any rebuild. Recover database content and private objects together in isolation. A code rollback cannot restore planner data. See [recovery](recovery.md).
 
 [First deployment](https://vercel.com/docs/deployments/environments#first-deployment) · [Protection](https://vercel.com/docs/deployment-protection) · [Storage scope](https://vercel.com/docs/marketplace-storage#change-or-disconnect-the-scope)
+
+
+### Hosting compatibility
+
+Use the project setting `NEXT_ENABLE_ADAPTER=0` with this pinned Vercel build. The offline packager checks the original Next.js prerender output paths. Keep adapter and framework upgrades separate from releases, and repeat every shell and offline test before changing this flag. Never skip integrity checks for missing files.

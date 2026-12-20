@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { localPostgres } from './local-postgres'
@@ -68,6 +69,8 @@ test('Auth route, real isolated DB owner check, mocked Auth REST, rotation, reje
   const log: string[] = []
   const used = new Set<string>()
   let expiredRefresh = false
+  let challenge = ''
+  const code = '13579bdf-2468-4000-8000-000000000001'
   t.mock.method(globalThis, 'fetch', async (input: string, init: RequestInit) => {
     calls++
     assert.ok(input.startsWith(url + '/auth/v1/'))
@@ -87,8 +90,21 @@ test('Auth route, real isolated DB owner check, mocked Auth REST, rotation, reje
       used.add(body.token_hash)
       return Response.json(pair(owner, issuer))
     }
+    if (path === 'token?grant_type=pkce') {
+      const body = JSON.parse(String(init.body))
+      assert.deepEqual(Object.keys(body).sort(), ['auth_code', 'code_verifier'])
+      const valid = createHash('sha256').update(body.code_verifier).digest('base64url') === challenge
+      if (!valid || used.has(body.auth_code)) return Response.json({}, { status: 400 })
+      used.add(body.auth_code)
+      return Response.json(pair(owner, issuer))
+    }
     if (path.startsWith('token?')) return Response.json(pair(owner, issuer))
-    if (path === 'recover') {
+    if (path === 'recover?redirect_to=' + encodeURIComponent(origin + '/auth/callback')) {
+      const body = JSON.parse(String(init.body))
+      assert.deepEqual(Object.keys(body).sort(), ['code_challenge', 'code_challenge_method', 'email'])
+      assert.equal(body.code_challenge_method, 's256')
+      assert.equal(body.email, email)
+      challenge = body.code_challenge
       recover++
       return Response.json({})
     }
@@ -108,10 +124,21 @@ test('Auth route, real isolated DB owner check, mocked Auth REST, rotation, reje
   assert.equal((await send(login, '', 'https://invalid.example')).status, 403)
   assert.equal((await send({ ...login, email: 'other@example.invalid' })).status, 401)
   assert.equal((await send({ ...login, owner: A })).status, 422)
-  assert.equal((await send({ action: 'recover', email: 'other@example.invalid' })).status, 200)
+  const other = await send({ action: 'recover', email: 'other@example.invalid' })
   assert.equal(calls, 0)
-  assert.equal((await send({ action: 'recover', email })).status, 200)
+  const request = await send({ action: 'recover', email })
   assert.equal(recover, 1)
+  for (const response of [other, request]) {
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), { ok: true })
+    const cookies = response.headers.getSetCookie()
+    assert.equal(cookies.length, 1)
+    assert.match(cookies[0], /^ns27_pkce=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=900$/)
+  }
+  const binding = request.headers.getSetCookie()[0].split(';')[0]
+  const foreign = other.headers.getSetCookie()[0].split(';')[0]
+  assert.notEqual(binding, foreign)
+  assert.equal(createHash('sha256').update(binding.split('=')[1]).digest('base64url'), challenge)
   owner = B
   assert.equal((await send(login)).status, 403)
   owner = A
@@ -170,6 +197,31 @@ test('Auth route, real isolated DB owner check, mocked Auth REST, rotation, reje
     assert.deepEqual(await confirmed.json(), { ok: true })
     assert.ok(confirmed.headers.getSetCookie().every((c) => c.includes('Max-Age=0')))
     assert.equal((await send(invite)).status, 401)
+    assert.equal(count(), before + 1)
+  })
+  await t.test('PKCE recovery requires the original browser and owner, then revokes the single-use session', async (t) => {
+    // The previous six confirmation attempts used the entire synthetic minute.
+    t.mock.method(Date, 'now', () => new Date().getTime() + 61_000)
+    const confirm = { action: 'confirm', type: 'recovery', code, password: login.password }
+    const count = () => log.filter((step) => step === 'PUT user').length
+    const before = count()
+    const priorCalls = calls
+    assert.equal((await send({ ...confirm, tokenHash: 'h'.repeat(32) }, binding)).status, 422)
+    assert.equal((await send({ ...confirm, type: 'invite' }, binding)).status, 422)
+    assert.equal((await send(confirm)).status, 401)
+    assert.equal(calls, priorCalls)
+    assert.equal((await send(confirm, foreign)).status, 401)
+    owner = B
+    assert.equal((await send({ ...confirm, code: B }, binding)).status, 403)
+    owner = A
+    assert.equal(count(), before)
+    const confirmed = await send(confirm, binding)
+    assert.equal(confirmed.status, 200)
+    assert.deepEqual(await confirmed.json(), { ok: true })
+    assert.deepEqual(log.slice(-4), ['POST token?grant_type=pkce', 'GET user', 'PUT user', 'POST logout?scope=local'])
+    assert.ok(confirmed.headers.getSetCookie().some((c) => c.startsWith('ns27_pkce=;')))
+    assert.ok(confirmed.headers.getSetCookie().every((c) => c.includes('Max-Age=0')))
+    assert.equal((await send(confirm, binding)).status, 401)
     assert.equal(count(), before + 1)
   })
   await pg.migration.query('DELETE FROM auth.sessions WHERE id=$1', [A])
