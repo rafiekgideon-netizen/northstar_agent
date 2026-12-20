@@ -1,32 +1,36 @@
 // Only the same-origin server handles the Supabase session cookies.
-// Keep the one-time hash in memory until the user explicitly sets a password.
+// Keep the one-time code or hash in memory until the user explicitly sets a password.
 type Verification = 'invite' | 'recovery'
-export type CallbackResult = { type: Verification; token: string } | { type: 'invalid' }
+export type PasswordProof = { type: Verification; tokenHash: string } | { type: 'recovery'; code: string }
+export type CallbackResult = PasswordProof | { type: 'invalid' }
 type Action =
   | { action: 'login'; email: string; password: string }
   | { action: 'refresh' | 'logout' }
   | { action: 'recover'; email: string }
-  | { action: 'confirm'; tokenHash: string; type: Verification; password: string }
+  | ({ action: 'confirm'; password: string } & PasswordProof)
 
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/
 export const logoutKey = 'ns27:logout-pending'
 
 export function handleAuthCallback(): CallbackResult | null {
-  const fragment = new URLSearchParams(location.hash.slice(1))
-  const query = new URLSearchParams(location.search)
+  const { hash, search } = location
+  const fragment = new URLSearchParams(hash.slice(1))
+  const query = new URLSearchParams(search)
   const credential = (key: string) => /^(?:(?:\w+_)?token(?:_hash)?|type|error(?:_\w+)?|code)$/i.test(key)
   if (![...fragment.keys(), ...query.keys()].some(credential) &&
       !(location.pathname === '/auth/callback' && (location.hash || location.search))) return null
   history.replaceState(history.state, '', location.pathname)
+  if (location.pathname !== '/auth/callback' || !trustedTransport()) return { type: 'invalid' }
+  const code = query.get('code')
+  if (!hash && code && uuid.test(code) && search === '?code=' + code) return { type: 'recovery', code }
   const token = fragment.get('token_hash')
   const type = fragment.get('type')
   if (
-    location.pathname === '/auth/callback' && trustedTransport() &&
-    query.size === 0 &&
+    !search &&
     fragment.size === 2 &&
     token && /^[a-zA-Z0-9_-]{24,512}$/.test(token) &&
     (type === 'invite' || type === 'recovery')
-  ) return { type, token }
+  ) return { type, tokenHash: token }
   return { type: 'invalid' }
 }
 
@@ -85,8 +89,8 @@ export const logout = (holdStored = true) =>
     return ended.remote === true
   })
 export const requestPasswordRecovery = (email: string) => auth({ action: 'recover', email })
-export const confirmPassword = (tokenHash: string, type: Verification, password: string) =>
-  auth({ action: 'confirm', tokenHash, type, password })
+export const confirmPassword = (proof: PasswordProof, password: string) =>
+  auth({ action: 'confirm', ...proof, password })
 
 let refreshing: Promise<void> | undefined
 export function refreshSession() {

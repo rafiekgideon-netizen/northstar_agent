@@ -6,7 +6,7 @@ a92f9b8b38ac89e0e21077f621e774daa7b04a362d64bffe7863e8de6ed11a39  ./README.md
 27b7ff3ca51eec482944a6d0e4765105037b392adc415d3bfa0134aad33a60be  ./app/api/auth/route.ts
 a6bd09921a196d88dd2fa160d80f9e103b503206d4a0cbd343bd82fdb677bbd8  ./app/api/planner/route.ts
 303905adabcf64b6cd88d490c8ea1c84124a132a841338f86ddf756f59ebef44  ./app/auth/callback/ReturnHome.tsx
-ebaf25d419f304c36f21700180a9d30ea7a65d1538f7454966ef173d68dd53c8  ./app/auth/callback/page.tsx
+5da2650fa32822c8e5a3ab1ec9a12bda3ea9389a4ac07e904052e66c819cdff1  ./app/auth/callback/page.tsx
 236cf41e24fd052beadfc16596c43c59b2cf81ce37c78225b29d482e14e437cf  ./app/board/page.tsx
 236cf41e24fd052beadfc16596c43c59b2cf81ce37c78225b29d482e14e437cf  ./app/budget/page.tsx
 2389695c5aa9fe949fc85078db7ba72a05f03e07add0ddecd99cbda386f831e6  ./app/error.tsx
@@ -25,7 +25,7 @@ c00f5db5dc03b557224f8bfbb99a772f16b9f52f4beff1f11dff5e7a72009038  ./backend/serv
 4a67fe813d109aa296daa1de742dc9e79551eeaf40f654bf3ee5bacf74bd6011  ./backend/server/extension-v2.json
 595402fe2cefbc1f7f555b920192a4620dc511c7f5d917a7a46fb1fdcb3855f8  ./backend/server/extension.ts
 f88e13989a9fff361b7936860eed13382d70da1bed8b08fc16ce838634a54da1  ./backend/server/media.ts
-a6c82bdb08b2e54b19fb55af6286f247a9bd944cc3e0750df83e1b18833c5dfc  ./backend/server/session.ts
+f82cf5b4eb60c8eff4987f242e1c9c236814afa6ea852cfe6a07c8fbf965f27b  ./backend/server/session.ts
 771ee07db93e800225292b636dd4557250c299ecd3dbec6a525be3c0c7bea556  ./backend/server/snapshot.ts
 0d559d5592a4df60f63509f31580dfe77cd6486e5052f755b436deac3c40d1dd  ./backend/server/storage.ts
 95e4ca5ee1145e4ae24701ebc09e4b92a466b80238c36e508c99e7dd9676cfed  ./backend/server/sync.ts
@@ -38,14 +38,14 @@ f8480a6b2934bf3df9cf3fd9f8c57d4eaaa7eb358952d354c9b8500d1b56661b  ./backend/test
 63e719135b2d8b0158bd84171e43fb204925e0d179ab19d2128a72cfac5248e7  ./backend/tests/local-postgres.ts
 62f03bc8f55949b9137de0dfaac05cfcd9ad084009be9ac0c87513339d9cc679  ./backend/tests/postgres.test.ts
 f913cd9cc85229213794cac8db1a8eb074c9d8b48c564353f4f22fe6311e8d08  ./backend/tests/release-db.test.ts
-1e53e996ea0ee6561cb77fa5b03756ab88fe97cebede9415570ddedb984c8a03  ./backend/tests/session.test.ts
+d9b36cb3dfe6215b1f96837626fc5909c743842156e0fb9b9369a3306678a7ac  ./backend/tests/session.test.ts
 5b50baac05d702f1192aef9aa9e44a4ec68ee74a7048f5b5c219d62702400bbf  ./docs/PWA.md
 cb5345572ab41123e01b2caeac8a7050a18ce4986b4f0d44b3f1949acba92b66  ./docs/board.md
 92a54180532947b57519dae9743ffd4854a295a86da2a52cadc79c8eab7c4b29  ./docs/brand-checksums.json
 1ff38408514ff3679dc68599bb64e8523bc90ecff3b123281042e1f6efcb6690  ./docs/changes.md
 4affc86a93e0f5028ee6c04c77869d13692f0e81b7477e7c70019e3520e0af60  ./docs/contract-checksums.json
 d21bd3d85d75307ca62e6e2250764838052513c7598fd4bec7610777a5b9ffc3  ./docs/dependency-notices.csv
-6e667ffad8f127849136623f9be0e987f4fde907c9580e5c8b03978ec4d80206  ./docs/deployment.md
+7bf2c0d93d30f60d12760b86390842dc0df632fe9db8d7dcf7beb37d6575194e  ./docs/deployment.md
 e7dc48a463ab820dcbcd1004cdd47bde64eb6c2bdeb0079e370a295a0ed55d99  ./docs/persistence.md
 b603509212196b5d09e10519bf252c1e344b79704d065e0d62886846f8554c80  ./docs/reader-licences/English-package.json
 b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7  ./docs/reader-licences/LICENSE_FOXIT
@@ -59,8 +59,8 @@ b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1  ./docs/reader-
 51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd  ./docs/reader-licences/regenerator-runtime.txt
 131afe3f7bdce1698beb292fb8de1a968de01bce876122a60ef5db230471c866  ./docs/reader-licences/zlibjs.txt
 6fe0050c5b54a420f17ab52fdf3a4d05283a7c2ae5ece5b986bc902ec5366bcb  ./docs/recovery.md
-9fb4f6197568d057672f702028e417cbcaaf6baf597a89be13de7443325c2bd0  ./docs/server.md
-35695100182b93f85c423ae133a9d3b2f5124b5d5a5d215c406f2fdab39517fa  ./e2e/account.spec.ts
+e6fc5c6d232adc7ca7e438ad9803306058b55d8207c70a00b695183d3607f982  ./docs/server.md
+b141172f26a4906168670270a6188497d391bc599039a9c8159fd9967f033f41  ./e2e/account.spec.ts
 8f8bef37b0e5b1d82402835acc207bf652eee8c48eee282994ab53bd580b45f3  ./e2e/board-studio.spec.ts
 6995522367d5dc9035da6c21ed84615607f1ebf7607a82b88fc3501927df1669  ./e2e/budget.spec.ts
 6320f930458ceb649a6b02e58ae4568a23aaf04d998f24d50d049bf14a5d01c0  ./e2e/copilot.spec.ts
@@ -331,10 +331,10 @@ db627b5b6de2b5b892b35436041449a23e5726f4c5761f179883b9788be0fe92  ./src/features
 7c68f232177eeb4c6e504fcbc7ed204589426625cc24ddfa2001a1e387235f3e  ./src/features/today/weekly.ts
 c359bc770bbc9da439f88f01e00bd8a3a012b83ee86ceb6e63635fe8222a8506  ./src/generated/proposal.cjs
 426bc03ab68a28ef525757f50ae13415909aaf0f68adc1ba2fd1aa1f23790b59  ./src/generated/proposal.d.cts
-a4a8360dffbab4e22a8a53a5dbd0e78dd3534f902fa28aaa8d3ecea1160dc197  ./src/session/Access.tsx
+4ed6c4b468e655373305a507905397476f89caa4f2dc05c5ced7ac11dec2338d  ./src/session/Access.tsx
 a5bf696562bca85298de9d77cf56fecfd9f8ffbeadf123551d3261a72a0127ef  ./src/session/InspectChanges.tsx
 24f28da08b98203e15854b624a1f20de63ad6affe787f318adcac845cabbe58a  ./src/session/Provider.tsx
-bb69f8c94d944032a340871490e0458658c0f6b7b72bc20b77159e1b66b4400a  ./src/session/auth-client.ts
+96bdfc1ad93ad11f9eab345ba4bed8bec2a008a247f72d88d672e529400e693d  ./src/session/auth-client.ts
 a0ece6d262754299eb1dffca2760e4749889c955dac1373dea879ed6a1d5c172  ./src/session/deployment.ts
 9458ab660f97df992afe2d4f63c98afb16dbac81f55189cfc44004c8fd320084  ./src/session/durable-auth.ts
 f5fc78dd388a513b09c2ac157c3ff39c15c5dd18992ae702231bf88508bc2cb1  ./src/session/durable-data.ts
@@ -358,7 +358,7 @@ cb182feeed4d798ff6961d3c79f7026279448fca0676438aaecb21f3fc39553a  ./src/ui/fonts
 0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d  ./src/ui/fonts/space.woff2
 09716e0a7a4849217f567d8e028f787b9b47c75f04132ae7a66d9a8b2e9b7d76  ./src/ui/format.ts
 4e9b0f2e2e7e855513ef7c6c0f58a68b1ca577131e76f7024898787e60591bac  ./src/ui/motion.ts
-8e639390960a1917907934449addb2df01cf71cc4b63ba64c8c57707310d0508  ./supabase/README.md
+bd6de0db8e19a6955333f5e7130fa1d1e5d42a598009a8b687ccab890e34ee64  ./supabase/README.md
 9b8dc2a8a3208494aedb768f9ef4c1d000c71faaf6eda21e82eccfb42d184630  ./supabase/config.toml
 d30ab84906078ee116591bd4353f330c53315adec9b5242164d10eb750685b3e  ./supabase/migrations/20261220000100_owner_log.sql
 7d43bafa873af103e0a48b87d85f24d33fa51510af3ada3244b4b18be91390e2  ./supabase/migrations/20261220000200_private_media.sql
@@ -375,6 +375,7 @@ a4d46047194adba5ddcd82aa526ea643120ffbc4032efa16bb5c296aa3c72de7  ./supabase/tem
 03a558aa11b7c4b8ee4d10348c24e59ffeb841cbec7a1319487aa1df83e80d7d  ./tests/outbox.test.ts
 b9333fec0ec631fe4f54d0004ad8d1aecf71786d7c387624cbb80470dbf3165b  ./tsconfig.contract.json
 d4316de76a0a70de2d650ffdf853277d1843e488dc85462c4d76c3e5d046960c  ./tsconfig.json
+b920191824075909d758cb5934be22f64231b6f9ddbe2d5c65651502170fb858  ./unit/account-callback.test.ts
 c274824b4baa7f50212fb6b8aa3e85bbcdff727bfefb11357d67aa956d4f5239  ./unit/account-mail.test.ts
 72825dc82d1eccd6b54149011b264c533558d0c5a08869e822577a008bdff2ef  ./unit/board-new-geometry.test.ts
 8d646ad3ce11290b0e2183195c3520de8fb4dc635a5f46c8f6ceacdef992ce5d  ./unit/budget.test.ts
