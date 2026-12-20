@@ -44,9 +44,9 @@ function Score() {
       aria-label={'View Goal · ' + money(snap.mrrCents) + ' of ' + money(annual.mrrCents) + ' MRR · ' + snap.activeClients + ' of ' + annual.clients + ' active clients'}
     >
       <span className="score-title">
-        <PillarIcon pillar="lais" size={20} /> LAIS
-        <span className="long-title">/ Monthly recurring revenue</span>
-        <span className="short-title">MRR</span>
+        <PillarIcon pillar="lais" size={20} />
+        <span className="long-title">LAIS / Paid monthly recurring revenue</span>
+        <span className="short-title">Paid MRR</span>
         <ArrowUpRight size={18} aria-hidden />
       </span>
       <HeroAmount cents={snap.mrrCents} />
@@ -96,8 +96,8 @@ function Funds() {
         <span className="week-numbers">
           {ratio !== null ? (
             <>
-              <b>{Math.round(ratio * 100)}% left</b>
-              <span><span className="plan-explanation">{money(funds.spent)} spent of </span>{money(funds.planned)}</span>
+              <b>{Math.round(ratio * 100)}%<span className="plan-explanation"> left</span></b>
+              <span><span className="plan-explanation">{money(funds.spent)} spent </span>of {money(funds.planned)}</span>
             </>
           ) : <>{money(funds.spent)} spent of {money(funds.planned)}</>}
         </span>
@@ -219,7 +219,7 @@ function Brief() {
             {!next && <h3>{headline}</h3>}
             {activeProtection(s) && <p>Keep space for family and recovery.</p>}
             {todo.map((o) => (
-              <div key={o.id} className="between brief-line">
+              <div key={o.id} className="between brief-line" data-next={next?.id === o.id}>
                 <PillarIcon pillar={fields(s,o).pillar} standalone size={20} />
                 <span className="brief-item">
                   {next?.id === o.id ? <strong>{fields(s,o).title}</strong> : fields(s, o).title}

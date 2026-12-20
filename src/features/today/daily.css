@@ -314,10 +314,6 @@
 .da-editor {
   container: entry / inline-size;
 }
-.da-save {
-  border-top: 1px solid var(--color-line);
-  padding-top: 12px;
-}
 .da-save > :last-child {
   flex: 1 1 9rem;
 }
@@ -329,7 +325,8 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(38%, 7rem)), 1fr));
   }
 }
-@container entry (max-width: 18rem) {
+.sheet-foot:has(.da-save) { container: entry-actions / inline-size; }
+@container entry-actions (max-width: 18rem) {
   .da-save > .btn {
     flex: 1 1 100%;
   }
@@ -462,12 +459,6 @@
   .da-actions .da-item {
     margin-inline: 0;
   }
-  .da-actions .da-check {
-    justify-items: start;
-  }
-  .da-actions :is(.da-play, .da-more) {
-    justify-items: end;
-  }
   .da-actions :is(.da-play, .da-check):focus-visible {
     outline-offset: 2px;
   }
@@ -487,4 +478,28 @@
       padding-block: 2px;
     }
   }
+}
+
+.da-next-label {
+  display: block;
+  text-align: right;
+  font: 700 .75rem/1.25 var(--font-sans);
+  color: var(--color-secondary);
+}
+.da-time { text-align: end; font-variant-numeric: tabular-nums; }
+.da-countdown { padding-block: 12px; border-block: var(--rule); }
+.da-countdown .da-note { color: var(--color-ink); }
+.da-focus .da-stack > .da-name { font-weight: 700; }
+.da-editor .da-options:not(.da-weekdays) label {
+  justify-content: flex-start;
+  padding-inline: 12px;
+}
+.da-editor .da-pillar { gap: 8px; }
+.da-editor .da-details { margin-top: 4px; }
+.da-editor .da-pair:has([name="date"]) { border-top: var(--rule); padding-block-start: 12px; }
+@container (max-width: 17rem) {
+  .da-next-label { display: inline; margin-right: 6px; }
+}
+@media (hover: hover) {
+  .da-options label:has(input:enabled):hover { border-color: var(--color-muted); }
 }

@@ -336,9 +336,17 @@ export default function Matrix({
   const selected = preview?.timing
   return (
     <section className="panel p27-matrix stack">
-      <div className="p27-matrix-tip" role="status" aria-live="polite">
-        {preview ? (
-          selected ? (
+      <div className="p27-matrix-tip" data-preview={!!preview}>
+        <div className="p27-instructions">
+          {readOnly ? 'Select a date to open Month.' : (
+            <>
+              <span>Tap to edit. Drag the entry to move or the grip to resize.</span>
+              <span>Use left or right arrows, <kbd>Enter</kbd> to apply or <kbd>Esc</kbd> to cancel.</span>
+            </>
+          )}
+        </div>
+        <div role="status" aria-live="polite">
+          {preview && (selected ? (
             <>
               <b>{preview.resize ? 'Resize' : 'Move'}</b> · {fmtRange(selected.startDate, selected.endDate)} ·{' '}
               {preview.delta > 0 ? '+' : ''}
@@ -346,19 +354,8 @@ export default function Matrix({
             </>
           ) : (
             <span className="error">Keep a positive range inside 2027. Release to cancel.</span>
-          )
-        ) : (
-          <>
-            {readOnly ? (
-              'Select a date to open Month.'
-            ) : (
-              <>
-                Tap an entry to edit dates. Drag to move or use the grip to resize. Use left or right arrows,
-                then Enter to apply or Esc to cancel.
-              </>
-            )}
-          </>
-        )}
+          ))}
+        </div>
       </div>
       <div
         ref={box}

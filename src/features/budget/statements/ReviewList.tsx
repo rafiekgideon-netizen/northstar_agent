@@ -186,12 +186,13 @@ export function ReviewList({
         data-reconcile={balance.status}
         data-extracted-count={b.items.length}
       >
-        <div>
-          <h3>{x.period || 'Period unknown'}</h3>
-          <p className="mono">
-            {x.account || 'Account unknown'} · {x.pages} {x.pages === 1 ? 'page' : 'pages'}
-            {x.ocrPages.length ? ' · ' + x.ocrPages.length + ' scanned' : ''}
-          </p>
+        <div className="between im-wrap">
+          <h3>Needs review · {waiting}</h3>
+          <span className="mono">{x.pages} {x.pages === 1 ? 'page' : 'pages'}{x.ocrPages.length ? ' · ' + x.ocrPages.length + ' scanned' : ''}</span>
+        </div>
+        <div className="im-period">
+          <strong>{x.period || 'Period unknown'}</strong>
+          <span className="mono">{x.account || 'Account unknown'}</span>
         </div>
         <div className="im-totals">
           {(
@@ -313,9 +314,9 @@ export function ReviewList({
               ))}
             </select>
           </label>
-          <div className="between im-wrap">
-            <h3>Needs review · {waiting}</h3>
-            {!!approved.length && (
+          {!!approved.length && (
+            <div className="between im-wrap">
+              <span className="mono">{approved.length} reviewed{filter !== 'all' ? ' in view' : ''}</span>
               <button
                 className="btn ghost"
                 onClick={() =>
@@ -328,8 +329,8 @@ export function ReviewList({
                 {all ? 'Deselect reviewed' : 'Select reviewed'}
                 {filter !== 'all' ? ' in view' : ''}
               </button>
-            )}
-          </div>
+            </div>
+          )}
           <div className="im-lines">
             {filter !== 'all' && (
               <p role="status" className="muted">
@@ -366,11 +367,11 @@ export function ReviewList({
                           {printed(r)}
                         </strong>
                       </span>
-                      <small>
-                        {a.date || 'Missing date'} · {title}
-                        {' · Page ' + a.page + ', row ' + a.line}
+                      <small className="im-location">
+                        <span>{a.date || 'Missing date'} · {title}</span>
+                        <span>{'Page ' + a.page + ', row ' + a.line}
                         {a.ocr ? ' · Scan' : ''}
-                        {!!r.corrections.length ? ' · Corrected' : ''}
+                        {!!r.corrections.length ? ' · Corrected' : ''}</span>
                       </small>
                       {r.decision !== 'skipped' && (
                         <small className={problems.length ? 'im-warning' : ''}>{problems[0] || r.hint}</small>
@@ -417,7 +418,7 @@ export function ImpactPanel({ impact }: { impact: Impact }) {
             <span>{c.month}</span>
             <strong className="mono">{signed(c.delta)}</strong>
           </div>
-          <small>
+          <small className="mono im-balance-change">
             {fmt(c.before)} → {fmt(c.after)} {c.before === null && '· Set opening cash to see a balance'}
           </small>
         </div>

@@ -1,6 +1,6 @@
 'use client'
 import { memo, useId, useRef, type CSSProperties, type KeyboardEvent } from 'react'
-import { ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownLeft, Check } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ArrowUpRight, ArrowDownLeft, CalendarDays, Check } from 'lucide-react'
 import { PillarIcon, pillarLabels } from '@/ui/PillarIcon'
 import { isLightDay, mondayWeekday, dayNumber } from '@/contract/calendar'
 import type { DateKey, Pillar } from '@/types/planner'
@@ -150,11 +150,13 @@ export function MonthGrid({ date, today, index, select }: CalendarProps) {
           const d = m.days[i - m.offset]
           if (!d) return <span className="p27-pad" key={'pad' + i} />
           const items = index.days.get(d) ?? []
+          const label = dayLabel(d, items)
           return (
             <button
               key={d}
               type="button"
-              aria-label={dayLabel(d, items)}
+              aria-label={label}
+              title={label}
               data-plan-day={d}
               className="p27-date"
               aria-current={d === today ? 'date' : undefined}
@@ -253,11 +255,12 @@ export const MonthTiles = memo(function MonthTiles({ date, today, index, select 
               })}
             </span>
             <span className="p27-total between">
-              <span>
+              <span title="Calendar entries">
+                <CalendarDays className="p27-tile-short" size={16} aria-hidden />
                 {list.length}
                 <span className="p27-tile-long"> {list.length === 1 ? 'entry' : 'entries'}</span>
               </span>
-              <span>
+              <span title="North Star actions">
                 <PillarIcon pillar="lais" size={16} /> {count}
               </span>
             </span>

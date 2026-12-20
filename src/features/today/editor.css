@@ -333,3 +333,13 @@
 .arrange-list li[data-lifted] .arrange-index {
   color: var(--color-ink);
 }
+
+/* Section order is edited only for the captured day. Separate movement from commit. */
+.arrange-confirm { border-top: var(--rule); padding-top: 8px; }
+.arrange-list .arrange-grip { background: var(--color-hairline); }
+.arrange-list li[data-active='true'] .arrange-index { color: var(--color-ink); }
+.arrange-list li[data-active='true'] .arrange-grip { color: var(--color-ink); }
+.arrange-list li[data-active='true'] .arrange-name small { color: var(--color-secondary); }
+@media (hover: hover) {
+  .arrange-list .arrange-grip:hover { background: var(--color-line); }
+}

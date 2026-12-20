@@ -67,7 +67,7 @@
 }
 .ng-totals h2 {
   text-transform: uppercase;
-  letter-spacing: 0.045em;
+  letter-spacing: 0;
 }
 .ng-totals .ng-brand {
   color: var(--color-star);
@@ -144,6 +144,10 @@
   font-size: 0.875rem;
   color: var(--color-muted);
 }
+.ng-annual > div:first-child > :first-child {
+  color: var(--color-ink);
+  font: var(--key-label);
+}
 
 /* Keep the selected key neutral, even over paid data. */
 .ng-seg {
@@ -151,7 +155,7 @@
   flex-wrap: wrap;
   padding: var(--inset);
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-panel);
+  border-radius: var(--radius-key);
   background: var(--color-surface-2);
   max-width: 100%;
 }
@@ -160,7 +164,7 @@
   padding: 8px 12px;
   min-height: var(--hit);
   border: 1px solid transparent;
-  border-radius: var(--radius-key);
+  border-radius: var(--radius-detail);
   color: var(--color-secondary);
 }
 .ng-seg button[aria-pressed='true'] {
@@ -168,7 +172,7 @@
   color: var(--color-ink);
   font-weight: 700;
   border-color: var(--color-control);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--edge-lit);
 }
 .ng-seg button:focus-visible,
 .ng-chart button:focus-visible {
@@ -363,6 +367,14 @@
   font-size: 1rem;
   margin-block: 4px;
 }
+.ng-month-numbers {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ng-month-numbers strong {
+  margin: 0;
+}
 .ng-month .ng-details {
   color: var(--color-secondary);
 }
@@ -425,6 +437,16 @@
 }
 .ng-box small {
   color: var(--color-muted);
+}
+.ng-estimate .mono {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.ng-estimate strong.mono {
+  color: var(--color-ink);
+}
+.ng-estimate .ng-caption {
+  margin-top: 4px;
 }
 .ng-box.ng-change p:last-child {
   color: var(--color-ink);
@@ -516,22 +538,22 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
   }
 }
-@container ng-hero (min-width: 17rem) {
+@container ng-hero (min-width: 18rem) {
   .ng-scale-compact {
     display: none;
   }
 }
-@container ng-hero (max-width: 17rem) {
+@container ng-hero (width < 18rem) {
   .ng-ticks {
     display: none;
   }
 }
-@container ng-hero (max-width: 19rem) {
-  .ng-totals h2 {
-    letter-spacing: 0;
+@container ng-hero (max-width: 17rem) {
+  .ng-totals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
   }
-}
-@container ng-hero (max-width: 15.5rem) {
   .ng-totals > div + div {
     text-align: left;
     margin-left: 0;

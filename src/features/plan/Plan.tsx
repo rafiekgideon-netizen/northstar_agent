@@ -449,17 +449,18 @@ function Agenda({
                 {time}
                 {timed && <small>{t.end > s.date ? '24:00' : clock(timed.endMinute || 1440)}</small>}
               </span>
-              <PillarIcon pillar={t.pillar} size={20} />
               <span className="p27-detail">
                 <b>{t.title}</b>
                 {marker ? (
                   <small>
+                    <PillarIcon pillar={t.pillar} size={16} />
                     {t.minute >= 0 ? sign + ' · ' : ''}
                     {marker.amountCents === null ? 'Amount unknown' : money(marker.amountCents)} ·{' '}
                     {marker.settled ? (marker.kind === 'bill' ? 'Paid' : 'Received') : 'Planned'}
                   </small>
                 ) : (
                   <small>
+                    <PillarIcon pillar={t.pillar} size={16} />
                     {pillarLabels[t.pillar]}
                     {t.type === 'event' && t.routine && <Repeat2 size={16} aria-label="Repeats" />}
                     {t.type === 'event' && t.f.kind === 'milestone' ? ' · Milestone' : ''}
@@ -525,15 +526,17 @@ function Mission({
       </button>
       <button className="p27-score" onClick={() => navigate('/goal')} title="Open goal ledger">
         <span className="p27-paid">
-          <PillarIcon pillar="lais" size={20} />
-          <b>{actual ? money(actual.mrrCents) : '—'}</b>
-          <span>/ {money(target.mrrCents)} MRR</span>
-          {fraction !== null && <span>{Math.round(fraction * 1000) / 10}%</span>}
+          <span className="p27-metric-label">
+            <PillarIcon pillar="lais" size={16} /> {actual ? 'Paid MRR' : 'Target MRR'}
+          </span>
+          <span className="p27-target">
+            {actual && <><b>{money(actual.mrrCents)}</b> / </>}{money(target.mrrCents)}
+          </span>
+          {fraction !== null && <span className="p27-fraction">{Math.round(fraction * 1000) / 10}%</span>}
         </span>
         <span className="p27-clients">
-          <span>
-            {actual ? actual.activeClients : '—'} / {target.clients} clients
-          </span>
+          <span className="p27-metric-label">Clients</span>
+          <span className="p27-target">{actual && <><b>{actual.activeClients}</b> / </>}{target.clients}</span>
           <span className="muted">
             {actual ? 'To ' + prettyDate(actual.asOf) : 'Targets only'} <ArrowUpRight size={16} />
           </span>

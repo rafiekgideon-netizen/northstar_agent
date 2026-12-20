@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import {
   ArrowLeftRight,
   CalendarDays,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -247,10 +248,13 @@ function Week({ u, open }: { u: Overview; open: Open }) {
                 Portion {slots.indexOf(p) + 1} of {slots.length} <ChevronRight size={16} aria-hidden />
               </span>
             </span>
-            <strong className={w && w.left < 0 ? 'error' : ''}>{w ? money(w.left) : 'Set a plan'}</strong>
+            <span className="bu-week-total">
+              <strong className={w && w.left < 0 ? 'error' : ''}>{w ? money(w.left) : 'Set a plan'}</strong>
+              {left !== null && left >= 0 && <span className="mono">{left}% left</span>}
+            </span>
+            {left !== null && left >= 0 && <Strip ratio={left} />}
             <span className="bu-note">
               {w ? money(w.spent) + ' spent of ' + money(w.planned) : 'Fund a variable category to begin'}
-              {left !== null && left >= 0 && ' · ' + left + '% left'}
             </span>
           </span>
         </button>
@@ -341,8 +345,6 @@ function Spending({ open, weeklyView = false }: { open: Open; weeklyView?: boole
                   <span className="bu-cols">
                     <span className="bu-catname">
                       {r.category.label}
-                      {w && !!w.portion.inboundCents && <small>{sign(w.portion.inboundCents)} carried</small>}
-                      {state && <small className={danger ? 'error' : ''}>{state}</small>}
                       {r.planned > 0 && <Strip ratio={percent(r.left, r.planned)} />}
                     </span>
                     <span className="mono bu-plan">{r.allocation ? money(r.planned) : '—'}</span>
@@ -351,6 +353,12 @@ function Spending({ open, weeklyView = false }: { open: Open; weeklyView?: boole
                       {!r.allocation && !r.spent ? '—' : money(r.left)}
                     </b>
                   </span>
+                  {(!!w?.portion.inboundCents || state) && (
+                    <span className="bu-category-notes">
+                      {w && !!w.portion.inboundCents && <small>{sign(w.portion.inboundCents)} carried</small>}
+                      {state && <small className={danger ? 'error' : ''}>{state}</small>}
+                    </span>
+                  )}
                 </button>
               )
             })}
@@ -405,7 +413,10 @@ function Monthly({ u, open }: { u: Overview; open: Open }) {
         )}
       </section>
       <section className="panel stack">
-        <h2>Planned income</h2>
+        <div className="between bu-wrap bu-income-heading">
+          <h2>Planned income</h2>
+          <span className="bu-note">Expected</span>
+        </div>
         <div>
           {u.plans.map((p) => {
             const paid = graph(s).incomeReceipts.find((r) => r.planId === p.id)
@@ -418,15 +429,20 @@ function Monthly({ u, open }: { u: Overview; open: Open }) {
               <Item
                 key={p.id}
                 icon={
-                  p.source === 'laisDraw' ? <PillarIcon pillar="lais" size={20} /> : <Landmark size={18} />
+                  p.source === 'laisDraw' ? <PillarIcon pillar="lais" size={20} />
+                    : paid ? <CheckCircle2 className="bu-received" size={18} aria-hidden />
+                    : <Landmark size={18} aria-hidden />
                 }
                 label={s.finance.labels[p.source]}
                 value={off ? 'Off' : incomeText(p.expectedCents)}
                 hint={
                   paid
-                    ? 'Received ' +
-                      money(paid.amountCents + extra) +
-                      (extra ? ' · Split receipt' : ' · ' + prettyDate(paid.date))
+                    ? (
+                      <span className="bu-received">
+                        Received {money(paid.amountCents + extra)}
+                        {extra ? ' · Split receipt' : ' · ' + prettyDate(paid.date)}
+                      </span>
+                    )
                     : off
                       ? 'Optional forecast'
                       : day
@@ -525,22 +541,23 @@ function Cash({ u, open }: { u: Overview; open: Open }) {
           />
           <Item
             label="Income received"
-            value={money(u.received)}
+            value={sign(u.received)}
             onClick={() => open({ kind: 'ledger', related: 'income' })}
           />
           <Item
             label="Expenses"
-            value={money(u.spent)}
+            value={money(-u.spent)}
             onClick={() => open({ kind: 'ledger', related: 'expense' })}
           />
           <Item
             label="Refunds"
-            value={money(u.refunded)}
+            value={sign(u.refunded)}
             onClick={() => open({ kind: 'ledger', related: 'refund' })}
           />
           <Item
-            label="Net saved to reserves"
-            value={money(u.transferred)}
+            label="Reserve transfers"
+            hint="Net effect on spending cash"
+            value={sign(-u.transferred)}
             onClick={() => open({ kind: 'ledger', related: 'reserve' })}
           />
         </div>
@@ -610,6 +627,11 @@ function Runway({ u, open }: { u: Overview; open: Open }) {
       <button className="bu-metric" onClick={() => open({ kind: 'scenario' })}>
         {runLabel(base)}
         <small>Without {s.finance.labels.ownerSalary} or draw</small>
+        {base.state === 'months' && (
+          <span className="bu-equation mono">
+            {fmt(u.reserves)} ÷ {money(base.shortfallCents)} monthly gap
+          </span>
+        )}
       </button>
       {base.state === 'months' && (
         <div className="bu-rail" aria-hidden>
@@ -634,6 +656,7 @@ function Runway({ u, open }: { u: Overview; open: Open }) {
         <Item
           label="With sustainable draw"
           value={active ? runLabel(u.runway.selected) : 'Compare'}
+          hint={active ? 'Scenario only · no income posted' : undefined}
           onClick={() => open({ kind: 'scenario' })}
         />
       </div>

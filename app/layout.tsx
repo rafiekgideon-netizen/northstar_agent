@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import Provider from '@/session/Provider'
 import { fonts } from '@/ui/fonts'
 import './globals.css'
+import '../src/session/access.css'
 
 export const metadata: Metadata = {
   title: 'NORTHSTAR 27',

@@ -114,3 +114,16 @@
 .rv details[open] > p {
   margin-block: 8px;
 }
+
+.rv-facts:has(.rv-results) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--gap); }
+.rv-facts .rv-results, .rv-facts .rv-household {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.rv-facts:not(.stack) > .rv-household { margin-top: 0; }
+.rv-facts section > strong.mono { color: var(--color-ink); font-size: 1.125rem; }
+.rv-facts .rv-household > strong.mono:not(.error) { color: var(--color-budget); }
+.rv-facts .rv-household > strong.error { color: var(--color-negative); }
+.rv .rv-note-title { margin-top: 0; font-size: 1.125rem; }

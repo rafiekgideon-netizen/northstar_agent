@@ -156,7 +156,7 @@ export function Recall({ query, onClose, onCue }: { query: string; onClose?: () 
         </span>
         <span className="mono">{report.period}</span>
       </div>
-      <h3 className="rc-number">
+      <h3 className="rc-number" data-over={!!report.over}>
         {q.kind === 'scenario' && q.amount && report.over && money(q.amount) + ' would put you '}
         {report.title}
       </h3>
@@ -172,7 +172,7 @@ export function Recall({ query, onClose, onCue }: { query: string; onClose?: () 
       ))}
       {report.cashLine && <p className="rc-cash">{report.cashLine}</p>}
       {report.estimates.length > 0 && (
-        <div className="stack rc-group">
+        <div className="stack rc-group rc-scenario">
           <h4>Scenario · estimate</h4>
           {report.estimates.map((v, i) => (
             <p key={i}>{v}</p>

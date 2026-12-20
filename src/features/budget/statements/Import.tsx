@@ -320,8 +320,12 @@ function ImportDialog({
               <button className="btn" onClick={back}>
                 Back
               </button>
-              <button className="btn primary" onClick={post}>
-                Confirm selected
+              <button
+                className="btn primary"
+                aria-describedby="im-selection im-consequence"
+                onClick={post}
+              >
+                Confirm selected <span aria-hidden>({selected})</span>
               </button>
             </>
           )}
@@ -363,8 +367,12 @@ function ImportDialog({
               <ShieldCheck size={20} aria-hidden />
               <div>
                 <h3>Read on this device</h3>
-                <p>Text and scans stay on this device. You review each booking before it changes Budget.</p>
-                <small>{s.demo?'Session only · Reloading clears changes':'Only confirmed entries and their supporting records are saved. Unposted rows clear on reload.'}</small>
+                <p>Your PDF and scans stay here. Review each booking before it changes Budget.</p>
+                <small className="im-lifetime">
+                  {s.demo
+                    ? 'Session only · Reloading clears changes'
+                    : 'Only confirmed entries and their supporting records are saved. Unposted rows clear on reload.'}
+                </small>
               </div>
             </div>
             <div
@@ -383,7 +391,7 @@ function ImportDialog({
             >
               <ScanLine size={24} aria-hidden />
               <h3>Bank statement</h3>
-              <p>Drop one PDF here or select it from your device.</p>
+              <p className="im-drop-hint">Drop one PDF here or choose it from your device.</p>
               <input
                 ref={picker}
                 type="file"
@@ -559,12 +567,12 @@ function ImportDialog({
         )}
         {stage === 'approval' && approval && (
           <>
-            <h3>
+            <h3 id="im-selection">
               Confirm {selected} selected {selected === 1 ? 'booking' : 'bookings'}
             </h3>
-            <p>
-              Review the cash and envelope changes below. Unselected rows will be discarded. Opening cash
-              stays unchanged.
+            <p id="im-consequence">
+              Check the cash and envelope changes below. Unselected rows will be discarded.
+              Your opening cash stays unchanged.
             </p>
             <ImportReceiptPanel receipt={approval.preview} preview />
           </>

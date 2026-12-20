@@ -81,7 +81,7 @@ export function Rack({ snapshot, target }: { snapshot: GoalSnapshot; target: Tar
       role="img"
       aria-label={summary}
       className="power-rack"
-      viewBox="0 0 500 60"
+      viewBox="0 0 500 68"
       preserveAspectRatio="none"
       data-bays={units(rack.revenueBays)}
       data-markers={units(rack.clientMarkers)}
@@ -107,19 +107,19 @@ export function Rack({ snapshot, target }: { snapshot: GoalSnapshot; target: Tar
       {bays.map((i) => (
         <g key={i}>
           <rect
-            x={i * 50 + 8}
-            y={52}
-            width={34}
-            height={7}
-            rx={3.5}
-            fill="color-mix(in srgb, var(--color-ink) 20%, var(--color-surface-1))"
+            x={i * 50 + 10}
+            y={53}
+            width={30}
+            height={13}
+            rx={6}
+            fill="var(--color-track)"
           />
           <rect
-            x={i * 50 + 8}
-            y={52}
-            width={34 * Math.min(1, Math.max(0, rack.clientMarkers - i))}
-            height={7}
-            rx={3.5}
+            x={i * 50 + 10}
+            y={53}
+            width={30 * Math.min(1, Math.max(0, rack.clientMarkers - i))}
+            height={13}
+            rx={6}
             fill="var(--color-ink)"
           />
         </g>

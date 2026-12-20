@@ -450,29 +450,31 @@ export function Access({
     <main className="account-entry stack">
       <Wordmark theme={document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'} />
       <h1>{title}</h1>
-      {note && <p role="status">{note}</p>}
+      {note && <p role="status" className="account-notice">{note}</p>}
       {step === 'compare' && pair ? (
         <div className="stack">
-          <p>On device · {pair.comparison.localRows} records</p>
-          <p>
-            Account · {pair.comparison.linkedRows} records · {pair.comparison.pending} pending
+          <dl className="account-totals">
+            <div><dt>Records on this device</dt><dd>{pair.comparison.localRows}</dd></div>
+            <div><dt>Records in the account</dt><dd>{pair.comparison.linkedRows}</dd></div>
+            <div><dt>Matching</dt><dd>{pair.comparison.duplicates}</dd></div>
+            <div><dt>Different</dt><dd>{pair.comparison.differences}</dd></div>
+            <div><dt>Pending changes</dt><dd>{pair.comparison.pending}</dd></div>
+          </dl>
+          <p>{pair.comparison.canImport
+            ? 'The account has only default records. Copying queues your planner for sync and keeps the device original separate.'
+            : 'Your device planner stays separate. Copying requires an empty account with no pending changes.'}
           </p>
-          <p>
-            {pair.comparison.duplicates} matching · {pair.comparison.differences} different
-          </p>
-          <p>
-            Opening your account keeps this device planner separate. Keep this tab open to work offline.
-            Reopening the account requires a connection. This browser stores unencrypted records.
+          <p className="account-help">
+            This browser stores unencrypted records. Keep this tab open to work offline.
+            Reopening the account requires a connection.
           </p>
           <button className="btn primary" disabled={busy || finishingLogout} onClick={() => choose(false)}>
             Open account without copying
           </button>
-          {pair.comparison.canImport ? (
+          {pair.comparison.canImport && (
             <button className="btn" disabled={busy || finishingLogout} onClick={() => choose(true)}>
               Copy device planner into account
             </button>
-          ) : (
-            <p>Copying requires an empty account with no pending changes.</p>
           )}
         </div>
       ) : (
@@ -484,17 +486,17 @@ export function Access({
                 ? 'Choose a password of at least 12 characters for your private planner.'
                 : step === 'forgot'
                   ? 'Enter the email address for your planner account.'
-                  : 'Only the planner owner can sign in.'}{' '}
-              Use a trusted device. This browser stores records without encryption.
+                  : 'Only the planner owner can sign in.'}
+              <span className="account-help">Use a trusted device. This browser stores records without encryption.</span>
             </p>
             {!creating && (
-              <label className="stack">
+              <label className="field">
                 Email
                 <input type="email" required autoComplete="username" name="email" />
               </label>
             )}
             {step !== 'forgot' && (
-              <label className="stack">
+              <label className="field">
                 {creating ? 'New password' : 'Password'}
                 <input
                   type="password"
