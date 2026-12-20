@@ -84,6 +84,7 @@
   display: inline-block;
   vertical-align: -2px;
   margin-right: 4px;
+  color: var(--color-star);
 }
 .res-empty {
   padding: 16px 0;
@@ -114,7 +115,7 @@
 .res-event.is-selected {
   padding: 12px;
   border-top-color: transparent;
-  background: var(--color-surface-2);
+  background: var(--color-selected);
   border-radius: var(--radius-key);
 }
 .res-event .btn {
@@ -139,6 +140,24 @@
 }
 .res-order p {
   color: var(--color-secondary);
+}
+.res-preview {
+  padding: var(--gap);
+  background: var(--color-surface-2);
+  border: 0;
+  border-radius: var(--radius-key);
+}
+.res-preview > .res-pair + .res-pair {
+  padding-top: 8px;
+  border-top: var(--rule);
+}
+.res-preview .mono {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.res-form input[name='rate'] {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
 }
 .res-preview h3 {
   margin-top: 8px;

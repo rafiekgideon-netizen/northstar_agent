@@ -211,25 +211,47 @@
   height: auto;
 }
 .p27-score {
-  font: 500 0.875rem/1.43 var(--font-mono);
+  font: var(--metric);
   color: var(--color-secondary);
   display: grid;
   gap: 4px;
   align-content: center;
 }
-.p27-paid {
-  justify-content: start;
-  gap: 4px 8px;
+.p27-paid,
+.p27-clients {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  gap: 4px;
 }
-.p27-paid b {
-  color: var(--color-star);
+.p27-metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 .875rem/1.43 var(--font-sans);
 }
-.p27-paid span:last-child:not(:only-of-type) {
-  margin-inline-start: auto;
+.p27-target b,
+.p27-fraction {
   color: var(--color-ink);
+}
+.p27-paid :is(b, .p27-metric-label) {
+  color: var(--color-star);
 }
 .p27-clients > span:last-child {
   gap: 4px;
+}
+@container plan (width < 21em) {
+  .p27-paid, .p27-clients {
+    grid-template-columns: 1fr auto;
+  }
+  .p27-target {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}
+@container plan (width < 15em) {
+  .p27-paid, .p27-clients {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .p27-split,
 .p27-year-day,
@@ -272,6 +294,7 @@
     inset 0 1px 0 var(--color-line),
     inset -1px 0 0 var(--color-line);
 }
+.p27-pad { background: var(--color-void); }
 .p27-date {
   position: relative;
   display: flex;
@@ -314,7 +337,8 @@
 }
 .p27-date[aria-pressed='true'] {
   background: var(--color-selected);
-  box-shadow: inset 0 0 0 1px var(--color-ink);
+  box-shadow: inset 0 0 0 2px var(--color-focus);
+  border-radius: var(--radius-detail);
 }
 .p27-date[aria-pressed='true'] .p27-daynum,
 .p27-stamp[aria-pressed='true'] {
@@ -425,9 +449,12 @@
   padding-block: 12px;
 }
 .p27-agenda-heading {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   min-height: 48px;
 }
+.p27-agenda-heading h2 { font-variant-numeric: tabular-nums; }
+.p27-agenda-heading .icon-btn { background: var(--color-surface-2); }
+.p27-agenda :where(button, a) { scroll-margin-block: var(--gutter); }
 .p27-empty {
   gap: 12px;
   flex-direction: column;
@@ -443,7 +470,7 @@
 }
 .p27-inspect {
   min-width: 0;
-  flex: 1 1 12rem;
+  flex: 1 1 11rem;
   min-height: 48px;
   align-items: flex-start;
   text-align: start;
@@ -452,12 +479,13 @@
 }
 .p27-clock {
   display: grid;
-  flex: 0 0 3.75rem;
-  font: 500 0.875rem/1.43 var(--font-mono);
+  flex: 0 0 3.375rem;
+  font: var(--metric);
   padding-top: 2px;
   gap: 4px;
   color: var(--color-secondary);
 }
+.p27-entry:not([data-closed='true']) .p27-clock { color: var(--color-ink); }
 .p27-clock small {
   font: inherit;
   color: var(--color-muted);
@@ -522,7 +550,7 @@
 @container agenda (max-width:16em) {
   .p27-inspect {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 8px;
   }
   .p27-clock {
@@ -637,7 +665,7 @@
   color: var(--color-secondary);
   font: 500 0.875rem/1.43 var(--font-mono);
 }
-.p27-total > span:last-child {
+.p27-total > span {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -710,10 +738,26 @@
   padding: 8px;
 }
 .p27-matrix-tip {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   padding: 4px;
   font-size: 0.875rem;
   color: var(--color-secondary);
-  min-height: 3em;
+}
+/* The date preview shares the instruction row. Swapping it must not shift the ruler. */
+.p27-matrix-tip > div { grid-area: 1 / 1; }
+.p27-instructions span { display: block; }
+.p27-matrix-tip kbd { font-weight: 700; color: var(--color-ink); }
+.p27-matrix-tip[data-preview='true'] .p27-instructions { visibility: hidden; }
+.p27-matrix-tip[data-preview='true'] {
+  background: var(--color-selected);
+  border-radius: var(--radius-detail);
+  color: var(--color-ink);
+}
+.p27-matrix-tip [role='status'] {
+  font-family: var(--font-mono);
+  text-align: center;
 }
 .p27-matrix-scroll {
   --p27-label: 104px;
@@ -820,6 +864,8 @@
 }
 .p27-span {
   display: flex;
+  flex-wrap: wrap;
+  container: entry / inline-size;
   background: color-mix(in srgb, var(--p27-ink) 9%, var(--color-surface-1));
   border: 1px solid color-mix(in srgb, var(--p27-ink) 68%, var(--color-control));
   color: var(--color-ink);
@@ -869,6 +915,18 @@
   border-left: 1px solid var(--color-control);
   justify-content: center;
   cursor: ew-resize;
+  background: color-mix(in srgb, var(--p27-ink) 6%, transparent);
+  border-radius: 0 var(--radius-key) var(--radius-key) 0;
+}
+/* At enlarged type a one-day slot cannot fit a full time beside a 48px grip. */
+@container entry (width < 5rem) {
+  .p27-block, .p27-resize { flex-basis: 100%; }
+  .p27-block { padding: 2px; }
+  .p27-resize {
+    border-left: 0;
+    border-top: var(--rule);
+    border-radius: 0 0 var(--radius-key) var(--radius-key);
+  }
 }
 .p27-block:enabled:active,
 .p27-resize:enabled:active {
@@ -1111,9 +1169,4 @@
   }
 }
 
-.p27-clock { font: var(--metric); }
-.p27-agenda-heading h2 { font-variant-numeric: tabular-nums; }
-.p27-date[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--color-focus); }
 .p27-date:focus-visible { outline-offset: -4px; }
-.p27-entry:not([data-closed='true']) .p27-clock { color: var(--color-ink); }
-.p27-agenda :where(button, a) { scroll-margin-block: var(--gutter); }

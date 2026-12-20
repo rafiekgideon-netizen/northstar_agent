@@ -158,17 +158,17 @@ export default function Goal() {
           <div className="ng-totals">
             <div>
               <h2 className="ng-brand">
-                <PillarIcon pillar="lais" size={18} /> LAIS MRR
+                <PillarIcon pillar="lais" size={18} /> LAIS paid MRR
               </h2>
               <strong>{money(actual.mrrCents)}</strong>
-              <small>of {money(annual.mrrCents)} MRR</small>
+              <small>of {money(annual.mrrCents)} target</small>
             </div>
             <div>
               <h2>Active clients</h2>
               <strong>
                 {actual.activeClients} <span>/</span> {annual.clients}
               </strong>
-              <small>{Math.floor((100 * actual.activeClients) / annual.clients)}% of goal</small>
+              <small>{Math.floor((100 * actual.activeClients) / annual.clients)}% of target</small>
             </div>
           </div>
           {hasTicks && (
@@ -255,7 +255,7 @@ export default function Goal() {
               <div className="between ng-flex">
                 <span>31 December gap</span>
                 <span className="mono">
-                  {Math.floor((100 * actual.mrrCents) / annual.mrrCents)}% of annual MRR
+                  {Math.floor((100 * actual.mrrCents) / annual.mrrCents)}% of MRR target reached
                 </span>
               </div>
               <div className="between ng-flex mono">
@@ -504,7 +504,7 @@ function Trajectory({
         </div>
       </div>
       <div className="ng-month">
-        <div aria-live="polite">
+        <div className="ng-month-numbers" aria-live="polite">
           <h3>
             {monthName(selected)} target{' '}
             {month.locked && (
@@ -514,9 +514,9 @@ function Trajectory({
             )}
           </h3>
           <strong className="mono">{pair(month)}</strong>
-          <p className="ng-caption">
+          <p className="ng-caption mono">
             {actual
-              ? (partial ? 'To ' + prettyDate(actual.asOf) : 'Actual') +
+              ? (partial ? 'Paid to ' + prettyDate(actual.asOf) : 'Actual') +
                 ' · ' +
                 money(actual.mrrCents) +
                 ' · ' +
@@ -1022,7 +1022,7 @@ function Forecast({ free, onClose }: { free: Openings; onClose: () => void }) {
               December stay clear. Audits in the last 30 days may convert after the deadline.
             </p>
             {model.estimates.map((v) => (
-              <div key={v.deadline} className="ng-box">
+              <div key={v.deadline} className="ng-box ng-estimate">
                 <div className="between ng-flex">
                   <h3>{prettyDate(v.deadline)} target</h3>
                   <strong className="mono">{pair(v.target)}</strong>
@@ -1031,18 +1031,19 @@ function Forecast({ free, onClose }: { free: Openings; onClose: () => void }) {
                   Gap <span className="mono">{pair(v.gaps)}</span>
                 </p>
                 {!!(v.surplus.mrrCents || v.surplus.clients) && <p>Surplus · {pair(v.surplus)}</p>}
-                <p>
-                  {v.eligibleDates.length} eligible days · {v.blocks} free blocks
-                </p>
-                <p>
+                <p className="between ng-flex">
                   {v.monthlyRequirementCents === null
                     ? 'No working months left'
-                    : money(v.gaps.mrrCents) +
-                      ' ÷ ' +
-                      v.months +
-                      ' months = ' +
-                      money(v.monthlyRequirementCents) +
-                      ' net MRR per month'}
+                    : (
+                      <>
+                        <span>Net MRR per month</span>
+                        <strong className="mono">{money(v.monthlyRequirementCents)}</strong>
+                      </>
+                    )}
+                </p>
+                <p className="ng-caption">
+                  {v.monthlyRequirementCents !== null && money(v.gaps.mrrCents) + ' ÷ ' + v.months + ' months · '}
+                  {v.eligibleDates.length} eligible days · {v.blocks} free blocks
                 </p>
                 <p>
                   {v.availableAuditSlots === null
@@ -1073,9 +1074,9 @@ function Forecast({ free, onClose }: { free: Openings; onClose: () => void }) {
                 )}
               </div>
             ))}
-            <div>
+            <div className="ng-box">
               <h3>{p.suggestedAudits === null ? 'Building a baseline' : 'Observed conversion'}</h3>
-              <p>
+              <p className="mono">
                 {model.from} to {model.to} · SAST
               </p>
               <p>

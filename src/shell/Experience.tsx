@@ -15,6 +15,7 @@ import {
   FlaskConical,
   RefreshCcw,
   ShieldCheck,
+  UserRound,
 } from 'lucide-react'
 import { usePlanner } from '@/session/Provider'
 import { Brand, PillarIcon, pillarLabels } from '@/ui/PillarIcon'
@@ -78,8 +79,9 @@ function Preferences({ close }: { close: () => void }) {
             <div className="stack">
               {linked ? (
                 <>
-                  <p>
-                    Pending · {sync?.pending ?? '…'} · Conflicts · {sync?.conflicts ?? '…'}
+                  <p className="sync-counts mono">
+                    <span>Pending · {sync?.pending ?? '…'}</span>
+                    <span>Conflicts · {sync?.conflicts ?? '…'}</span>
                   </p>
                   {!!sync?.groups.length && (
                     <details>
@@ -101,13 +103,16 @@ function Preferences({ close }: { close: () => void }) {
                   <button className="btn" onClick={retry}>
                     Retry now
                   </button>
+                  <p className="muted">Signing out locks every tab. Unsent changes stay on this device.</p>
                   <button className="btn" onClick={signOut}>
                     Sign out and lock
                   </button>
                 </>
               ) : (
-                devicePreview() ? <p>Private preview · Use test data only. Cloud access is off.</p> : <button className="btn" onClick={connect}>
+                devicePreview() ? <p>Private preview · Use test data only. Cloud access is off.</p> : <button className="btn settings-route" onClick={connect}>
+                  <UserRound size={20} aria-hidden />
                   Connect account
+                  <ChevronRight size={18} aria-hidden />
                 </button>
               )}
             </div>
@@ -176,7 +181,11 @@ function Preferences({ close }: { close: () => void }) {
         </div>
         <div className="setting-group stack">
           <h3>Workspace</h3>
-          <p className="muted">The sample is temporary. Leaving it restores your saved planner.</p>
+          <p className="muted">
+            {s.demo
+              ? 'Restarting or leaving clears sample edits. Leaving opens your saved planner.'
+              : 'The sample opens separately. Reloading clears sample changes.'}
+          </p>
           <button
             className="btn"
             onClick={() => {
@@ -403,9 +412,10 @@ export default function Experience() {
               </aside>
               <main tabIndex={-1}>
                 {!s.demo && !linked && !acknowledged && (
-                  <aside className="session-banner" aria-label="Session controls">
+                  <aside className="session-banner panel" aria-label="Session controls">
                     <button
-                      className="session-line"
+                      aria-labelledby="device-label"
+                      aria-describedby="device-lifetime"
                       onClick={() => {
                         ack(true)
                         try {
@@ -415,15 +425,32 @@ export default function Experience() {
                         }
                       }}
                     >
-                      <ShieldCheck size={17} aria-hidden />
-                      Use on this device
+                      <ShieldCheck size={20} aria-hidden />
+                      <span>
+                        <strong id="device-label">Use on this device</strong>
+                        <small id="device-lifetime">Save in this browser across visits.</small>
+                      </span>
+                      <ChevronRight size={18} aria-hidden />
                     </button>
-                    {devicePreview() ? <span className="session-line">Private preview · Test data only</span> : <button className="session-line" onClick={connect}>
-                      Connect account
-                    </button>}
-                    <button className="try-sample" onClick={() => restart(true)}>
-                      <FlaskConical size={15} aria-hidden />
-                      Try sample day
+                    {devicePreview() ? (
+                      <p>Private preview · Test data only</p>
+                    ) : (
+                      <button onClick={connect} aria-labelledby="account-label" aria-describedby="account-path">
+                        <UserRound size={20} aria-hidden />
+                        <span>
+                          <strong id="account-label">Connect account</strong>
+                          <small id="account-path">Sign in to compare planners.</small>
+                        </span>
+                        <ChevronRight size={18} aria-hidden />
+                      </button>
+                    )}
+                    <button onClick={() => restart(true)} aria-labelledby="sample-label" aria-describedby="sample-lifetime">
+                      <FlaskConical size={20} aria-hidden />
+                      <span>
+                        <strong id="sample-label">Try sample day</strong>
+                        <small id="sample-lifetime">Session only · Reloading clears changes</small>
+                      </span>
+                      <ChevronRight size={18} aria-hidden />
                     </button>
                   </aside>
                 )}

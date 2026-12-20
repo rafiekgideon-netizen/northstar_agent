@@ -66,6 +66,10 @@
   --gutter: 16px;
   --panel-pad: 16px;
   --gap: 12px;
+  --rule: 1px solid var(--color-line);
+  --ring: 3px solid var(--color-focus);
+  --safe-start: max(var(--gutter), env(safe-area-inset-left));
+  --safe-end: max(var(--gutter), env(safe-area-inset-right));
   --dock: calc(140px + env(safe-area-inset-bottom));
   background: var(--color-void);
   color: var(--color-ink);
@@ -139,7 +143,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 :focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: var(--ring);
   outline-offset: 3px;
 }
 main:focus {
@@ -206,10 +210,10 @@ textarea {
   display: block;
   min-width: 0;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--hit);
   border: 1px solid var(--color-control);
   background: var(--color-surface-1);
-  border-radius: 12px;
+  border-radius: var(--radius-key);
   padding: 10px 12px;
   color: var(--color-ink);
   line-height: 1.4;
@@ -398,7 +402,7 @@ dialog.sheet {
 .sheet-head,
 .sheet-foot,
 .sheet-body {
-  padding-inline: var(--panel-pad);
+  padding-inline: max(var(--panel-pad), env(safe-area-inset-left)) max(var(--panel-pad), env(safe-area-inset-right));
 }
 .sheet-head {
   max-height: min(31dvh, calc(var(--usable-height, 100dvh) * .31));
@@ -421,6 +425,7 @@ dialog.sheet {
 }
 .sheet-head .icon-btn {
   margin-right: -8px;
+  position: relative;
 }
 .grip {
   position: absolute;
@@ -448,9 +453,10 @@ dialog.sheet {
   padding-block: 16px calc(20px + env(safe-area-inset-bottom));
 }
 .sheet-foot {
-  border-top: 1px solid var(--color-edge);
+  border-top: var(--rule);
   background: var(--color-surface-2);
   padding-block: 12px calc(12px + env(safe-area-inset-bottom));
+  scroll-padding: 8px;
   max-height: min(42dvh, calc(var(--usable-height, 100dvh) * 0.42));
   overflow: auto;
   flex-shrink: 0;
@@ -473,6 +479,7 @@ dialog.sheet {
   align-items: center;
   padding: 4px 6px 4px 16px;
   max-height: max(72px, 32dvh);
+  min-width: min(100%, 20rem);
   overflow: auto;
   flex-wrap: wrap;
   max-width: min(100%, 580px);
@@ -482,7 +489,7 @@ dialog.sheet {
   border-radius: 18px;
   font-size: 0.875rem;
 }
-.toast > span { flex: 1 1 100px; }
+.toast > span { flex: 1 1 5rem; min-width: 0; }
 .toast > svg {
   color: var(--color-positive);
 }
@@ -491,6 +498,12 @@ dialog.sheet {
 }
 .toast button {
   flex-shrink: 0;
+}
+.toast > .icon-btn { margin-inline-start: auto; }
+.toast > .btn { padding-inline: 8px; }
+@media (max-width: 370px) {
+  .toast { gap: 4px; padding-inline-start: 10px; }
+  .toast > .btn svg { display: none; }
 }
 @media (min-width: 700px) {
   :root {
@@ -586,4 +599,24 @@ dialog.sheet {
     outline: 2px solid Highlight;
     outline-offset: -4px;
   }
+}
+
+/* Keep the field and its caption readable when the visual viewport contracts. */
+.sheet-body :where(.field > input, .field > textarea, .field > select) { scroll-margin-block-start: 2.5rem; }
+.field:focus-within { color: var(--color-ink); }
+.sheet-head .icon-btn:focus-visible, .sheet-foot button:focus-visible { outline-offset: -4px; }
+.sheet-body :is(.btn.primary, .btn.primary[data-log-result]):focus-visible,
+.sheet-foot .btn.primary:focus-visible {
+  outline-color: var(--color-inverse);
+  outline-offset: -5px;
+}
+.sheet-body .btn.primary[data-log-result]:focus-visible,
+.sheet-foot .btn.primary[data-log-result]:focus-visible { outline-color: var(--color-on-accent); }
+.sheet-body:has(+ .sheet-foot) { padding-block-end: var(--panel-pad); }
+@media (pointer: fine) and (hover: hover) {
+  :is(input, select, textarea):enabled:hover { border-color: var(--color-muted); }
+  .sheet-head .icon-btn:hover { color: var(--color-ink); background: var(--color-selected); }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight !important; }
 }

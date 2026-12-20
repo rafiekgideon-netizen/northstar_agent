@@ -155,12 +155,12 @@ function CropControl({ item, set }: { item: BoardPhoto; set: (item: BoardPhoto) 
   }
   return (
     <>
-      <div className="vb-fields">
+      <div className="vb-fields vb-crop-fields">
         <NumberField label="Focal X (%)" value={units(crop.focalX)} change={v => update({ focalX: v / 100 })}/>
         <NumberField label="Focal Y (%)" value={units(crop.focalY)} change={v => update({ focalY: v / 100 })}/>
         <NumberField label="Crop zoom (×)" value={crop.zoom} min={1} max={8} change={zoom => update({ zoom })}/>
       </div>
-      <div className="vb-tools">
+      <div className="vb-tools vb-nudges" role="group" aria-label="Shift the photo inside its frame">
         <button type="button" className="icon-btn" aria-label="Shift crop left"
           onClick={() => update({ focalX: clamp(crop.focalX - .05) })}><ArrowLeft size={18}/></button>
         <button type="button" className="icon-btn" aria-label="Shift crop right"
@@ -198,7 +198,7 @@ function CropControl({ item, set }: { item: BoardPhoto; set: (item: BoardPhoto) 
           <Move size={18} aria-hidden/>Drag to reposition
         </button>
       </div>
-      <small className="muted">Zoom in to crop. The focal point starts at the centre of the original photo.</small>
+      <small className="muted">Crop from 1× to 8×. Only this placement changes. Other copies keep their own crops.</small>
     </>
   )
 }
@@ -237,7 +237,7 @@ export function PoseSheet({ item, close, save, cropOnly, abort }: {
             <NumberField label="Centre X (%)" value={units(frame.cx)} change={v => set({ ...draft, frame: { ...frame, cx: v / 100 } })}/>
             <NumberField label="Centre Y (%)" value={units(frame.cy)} change={v => set({ ...draft, frame: { ...frame, cy: v / 100 } })}/>
           </div>
-          <div className="vb-tools">
+          <div className="vb-tools vb-nudges" role="group" aria-label="Move the layer">
             <button type="button" className="icon-btn" aria-label="Nudge left" onClick={() => set(move(draft, -.01, 0))}><ArrowLeft size={20}/></button>
             <button type="button" className="icon-btn" aria-label="Nudge right" onClick={() => set(move(draft, .01, 0))}><ArrowRight size={20}/></button>
             <button type="button" className="icon-btn" aria-label="Nudge up" onClick={() => set(move(draft, 0, -.01))}><ArrowUp size={20}/></button>
@@ -248,7 +248,7 @@ export function PoseSheet({ item, close, save, cropOnly, abort }: {
               max={Math.min(100, 100 * frame.width / frame.height)} change={v => enlarge(v / 100 / frame.width)} />
             <NumberField label="Tilt (°)" step="1" min={-360} max={360} value={draft.rotationDeg} change={tilt}/>
           </div>
-          <div className="vb-tools">
+          <div className="vb-tools vb-nudges" role="group" aria-label="Resize and rotate the layer">
             <button type="button" className="icon-btn" aria-label="Shrink" onClick={() => enlarge(.9)}><ArrowDownLeft size={20}/></button>
             <button type="button" className="icon-btn" aria-label="Enlarge" onClick={() => enlarge(1.1)}><ArrowUpRight size={20}/></button>
             <button type="button" className="icon-btn" aria-label="Rotate left one degree" onClick={() => tilt(draft.rotationDeg - 1)}><RotateCcw size={20}/></button>

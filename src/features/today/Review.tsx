@@ -207,59 +207,64 @@ export function ReviewForm({ p, date, close }: { p: Span; date: DateKey; close: 
           </details>
         )}
         <div className="rv-facts">
-          <h3 className="rv-identity"><PillarIcon pillar="lais" size={20} /> North Star</h3>
-          <p>
-            {p.start > cutoff || s.phase === 'preview'
-              ? 'Planning period'
-              : 'Actuals to ' + prettyDate(cutoff)}
-          </p>
-          {p.start <= cutoff && s.phase !== 'preview' && (
-            <>
-              <strong className="mono">
-                {money(snap.mrrCents)} MRR · {snap.activeClients}{' '}
-                {snap.activeClients === 1 ? 'client' : 'clients'}
-              </strong>
-              <p>
-                {done.length} {done.length === 1 ? 'action' : 'actions'} completed · {paid} paid{' '}
-                {paid === 1 ? 'start' : 'starts'} · {events.filter((e) => e.kind === 'churn').length} churned
+          <section className="rv-results">
+            <h3 className="rv-identity"><PillarIcon pillar="lais" size={20} /> North Star</h3>
+            <p>
+              {p.start > cutoff || s.phase === 'preview'
+                ? 'Planning period'
+                : 'Actuals to ' + prettyDate(cutoff)}
+            </p>
+            {p.start <= cutoff && s.phase !== 'preview' && (
+              <>
+                <strong className="mono">
+                  {money(snap.mrrCents)} MRR · {snap.activeClients}{' '}
+                  {snap.activeClients === 1 ? 'client' : 'clients'}
+                </strong>
+                <p>
+                  {done.length} {done.length === 1 ? 'action' : 'actions'} completed · {paid} paid{' '}
+                  {paid === 1 ? 'start' : 'starts'} · {events.filter((e) => e.kind === 'churn').length} churned
+                </p>
+              </>
+            )}
+            <p>
+              Month-end target · <span className="mono">{money(target.mrrCents)} / {target.clients}{' '}
+              {target.clients === 1 ? 'client' : 'clients'}</span>
+            </p>
+            <p>
+              {facts.focus} focus {facts.focus === 1 ? 'minute' : 'minutes'} · {facts.protectedDays.length} protected {facts.protectedDays.length === 1 ? 'day' : 'days'}
+            </p>
+          </section>
+          <section className="rv-household">
+            <h3 className="rv-identity">
+              <PillarIcon pillar="budget" size={20} />
+              {p.period === 'week' ? 'Weekly funds' : 'Monthly allocations'}
+            </h3>
+            {hasFigures ? (
+              <>
+                <strong className={balance < 0 ? 'mono error' : 'mono'}>
+                  {balance < 0 ? 'Over by ' + money(-balance) : money(balance) + ' left'}
+                </strong>
+                <p><span className="mono">{money(figures.planned)}</span> planned · <span className="mono">{money(figures.spent)}</span> spent</p>
+              </>
+            ) : <p>No budget set</p>}
+            {facts.deficits.map((v, i) => (
+              <p key={i} className="error">{v}</p>
+            ))}
+            {facts.bills.map((b) => (
+              <p key={b.id}>
+                {b.label} · {prettyDate(b.date)} · {b.settled ? 'Settled' : 'Due'} {money(b.amountCents!)}
               </p>
-            </>
-          )}
-          <p>
-            Month-end target · <span className="mono">{money(target.mrrCents)} / {target.clients}{' '}
-            {target.clients === 1 ? 'client' : 'clients'}</span>
-          </p>
-          <p>
-            {facts.focus} focus {facts.focus === 1 ? 'minute' : 'minutes'} · {facts.protectedDays.length} protected {facts.protectedDays.length === 1 ? 'day' : 'days'}
-          </p>
-          <h3 className="rv-identity">
-            <PillarIcon pillar="budget" size={20} />
-            {p.period === 'week' ? 'Weekly funds' : 'Monthly allocations'}
-          </h3>
-          {hasFigures ? (
-            <>
-              <strong className={balance < 0 ? 'mono error' : 'mono'}>
-                {balance < 0 ? 'Over by ' + money(-balance) : money(balance) + ' left'}
-              </strong>
-              <p><span className="mono">{money(figures.planned)}</span> planned · <span className="mono">{money(figures.spent)}</span> spent</p>
-            </>
-          ) : <p>No budget set</p>}
-          {facts.deficits.map((v, i) => (
-            <p key={i} className="error">{v}</p>
-          ))}
-          {facts.bills.map((b) => (
-            <p key={b.id}>
-              {b.label} · {prettyDate(b.date)} · {b.settled ? 'Settled' : 'Due'} {money(b.amountCents!)}
-            </p>
-          ))}
-          {facts.unknown && <p>Cash unknown · add opening cash in Budget.</p>}
-          {facts.forecast.map((f, i) => (
-            <p key={i} className="error">
-              Projected shortfall · {money(f.amountCents)} ·{' '}
-              {f.date === 'opening' ? 'opening' : prettyDate(f.date)}
-            </p>
-          ))}
+            ))}
+            {facts.unknown && <p>Cash unknown · add opening cash in Budget.</p>}
+            {facts.forecast.map((f, i) => (
+              <p key={i} className="error">
+                Projected shortfall · {money(f.amountCents)} ·{' '}
+                {f.date === 'opening' ? 'opening' : prettyDate(f.date)}
+              </p>
+            ))}
+          </section>
         </div>
+        <h3 className="rv-note-title">Your notes</h3>
         <label className="field">
           What went well?
           <textarea

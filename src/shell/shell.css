@@ -4,7 +4,7 @@
 }
 .application main {
   min-width: 0;
-  padding: 0 var(--gutter) calc(var(--dock) + 32px);
+  padding: 0 var(--safe-end) calc(var(--dock) + 32px) var(--safe-start);
   max-width: 1250px;
   margin-inline: auto;
 }
@@ -13,7 +13,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0 10px;
-  padding: env(safe-area-inset-top) var(--gutter) 4px;
+  padding: env(safe-area-inset-top) var(--safe-end) 4px var(--safe-start);
 }
 .brand { display: block; margin-inline-end: auto; width: 144px; height: auto; }
 .shell-time, .status-dot {
@@ -83,34 +83,16 @@
   font-size: 0.8125rem;
 }
 .rail :focus-visible { outline-offset: -3px; }
-.session-banner, .session-line, .try-sample, .rail-mode, .status-row {
+.session-line, .rail-mode, .status-row {
   align-items: center;
   gap: 8px;
 }
-.session-banner {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  padding: 2px 12px;
-  border-block: 1px solid var(--color-line);
-  background: var(--color-surface-1);
-  margin-bottom: 16px;
-}
-.session-line, .try-sample {
+.session-line {
   display: flex;
   color: var(--color-secondary);
   font-size: 0.875rem;
   text-align: left;
   padding-block: 6px;
-}
-.try-sample {
-  min-height: var(--hit);
-  color: var(--color-ink);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--color-control);
 }
 .setting-group {
   border-top: 1px solid var(--color-line);
@@ -264,22 +246,46 @@
 .rail-day progress::-webkit-progress-bar { background: var(--color-track); }
 .rail-day progress::-webkit-progress-value { background: var(--color-secondary); }
 .rail-day progress::-moz-progress-bar { background: var(--color-secondary); }
-.rail nav .nav-key[aria-current='page'] { box-shadow: none; border-color: var(--color-control); }
+.rail nav .nav-key[aria-current='page'] { border-color: var(--color-control); }
+.rail nav .nav-key { transition: background-color var(--duration-tab) var(--ease-relay), color var(--duration-tab) var(--ease-relay); }
+.rail .nav-key:active { transform: none; }
+@media (max-width: 939px) {
+  .rail {
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+  .rail nav, .rail .pilot-trigger { width: min(calc(100% - 16px), 620px); }
+}
+@media (max-height: 460px) and (max-width: 939px) {
+  .rail nav { width: auto; }
+  .rail .pilot-trigger { width: auto; }
+}
+@media (min-width: 940px) {
+  .rail .pilot-trigger kbd {
+    padding: 3px 6px;
+    border-radius: var(--radius-detail);
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-edge);
+  }
+  .rail nav { gap: 6px; }
+  .rail-day progress { border-radius: var(--radius-detail); overflow: hidden; }
+}
 .settings .setting-group:last-of-type { padding-bottom: var(--panel-pad); }
 @media (min-width: 940px) {
-  .rail .nav-key[aria-current='page'] { border-color: transparent; }
+  .rail .nav-key[aria-current='page'] { border-color: var(--color-edge); }
 }
 
-.account-entry { margin: 8svh auto; max-width: 30rem; padding: var(--gutter); gap: 1.25rem; }
-.account-entry h1 { font-size: clamp(1.5rem, 6vw, 2.1rem); line-height: 1.2; }
-.account-entry input { padding: .75rem; min-height: 48px; width:100%; background:var(--color-surface-1); color:var(--color-ink); border:1px solid var(--color-control); border-radius:var(--radius-key); }
-.session-banner .session-line { min-height: var(--hit); }
 .settings .setting-summary { display:grid; gap: .75rem; overflow-wrap:anywhere; }
 .settings details summary { min-height: var(--hit); align-content:center; }
 @media(max-width:390px){
- .rail {padding-inline:8px}
+ .rail nav, .rail .pilot-trigger {width:100%}
  .rail nav {gap:1px;padding:3px}
- .rail .nav-key {font-size:min(.8125rem,3.5vw)}
- .session-banner { padding-inline:8px }
- .session-banner .session-line { font-size:.8125rem }
+ .rail .nav-key {font-size:min(.8125rem,3.7vw)}
+}
+@media (max-width: 390px) and (max-height: 460px) {
+  .rail .pilot-trigger { width: auto; max-width: 54px; }
+  .rail nav { padding-inline: 1px; }
+  .rail .nav-key { font-size: min(.8125rem, 3.2vw); }
+}
+@media (min-width: 940px) and (max-width: 1200px) {
+  .application:not([data-collapsed='true']) .rail .pilot-trigger kbd { display: none; }
 }

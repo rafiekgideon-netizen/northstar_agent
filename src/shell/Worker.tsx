@@ -27,7 +27,7 @@ const initial: Shell = {
 
 const statusText: Record<Availability, string> = {
   checking: 'Checking offline app…',
-  ready: 'Ready offline · Saved records are on this device',
+  ready: 'Ready offline',
   different: 'This tab and the offline app have different versions. Finish your edits, then reopen online.',
   unsupported: 'Offline launch unavailable in this browser',
   onlineOnly: 'Offline files are incomplete. Save your edits, then reopen the app while online.',
@@ -228,11 +228,16 @@ export function ShellStatus() {
     }
   }
   return (
-    <section aria-label="App availability" className="grid gap-2">
+    <section aria-label="App availability" className="grid gap-2 app-availability">
       <p role="status" data-testid="offline-status">
-        {availability === 'ready' && demo
-          ? 'Ready offline · Sample changes clear when you reload'
-          : statusText[availability]}
+        <strong>{statusText[availability]}</strong>
+        {availability === 'ready' && (
+          <span>
+            {demo
+              ? 'Sample changes clear when you reload.'
+              : 'App files are on this device. Check sync and photo transfers separately. Reopening a linked planner requires a connection.'}
+          </span>
+        )}
       </p>
       {availability === 'onlineOnly' && (
         <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('northstar-repair'))}>
@@ -253,11 +258,8 @@ export function ShellStatus() {
         ) : (
           <details>
             <summary className="cursor-pointer py-3">How to install</summary>
-            <p>
-              Open the browser menu and choose <strong>Install app</strong> or{' '}
-              <strong>Add to Home screen</strong> if available. On Windows, look for the install icon in the
-              address bar.
-            </p>
+            <p><strong>Android</strong> · Choose Install app or Add to Home screen in the browser menu, if available.</p>
+            <p><strong>Windows</strong> · Look for the install icon in the address bar.</p>
           </details>
         ))}
     </section>

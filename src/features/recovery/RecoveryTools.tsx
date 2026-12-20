@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Archive, ChevronRight, Clipboard, Download, Stethoscope } from 'lucide-react'
+import {
+  Archive, Ban, ChevronRight, CircleMinus, CircleX, Clipboard, Download, Stethoscope, TriangleAlert,
+} from 'lucide-react'
 import { Sheet } from '@/ui/Sheet'
 import { usePlanner } from '@/session/Provider'
 import type { DurableRepository } from '@/session/durable'
@@ -23,6 +25,23 @@ const message = (e: unknown) =>
     ? e.message
     : 'This operation could not finish. Check the file, linked records and free space, then try again.'
 type Dismiss = { close: () => void }
+
+const exceptions = {
+  Failed: CircleX,
+  Blocked: TriangleAlert,
+  Unsupported: Ban,
+  Untested: CircleMinus,
+}
+
+function CheckResult({ status }: Pick<Result, 'status'>) {
+  const Icon = status === 'Passed' ? null : exceptions[status]
+  return (
+    <strong data-status={status}>
+      {Icon && <Icon size={16} aria-hidden />}
+      {status}
+    </strong>
+  )
+}
 
 function Diagnostics({ close }: Dismiss) {
   const controller = useRef<AbortController | null>(null)
@@ -77,10 +96,8 @@ function Diagnostics({ close }: Dismiss) {
             {results.map((r) => (
               <details key={r.name}>
                 <summary>
-                  <span className="between">
-                    {r.name}
-                    <strong data-status={r.status}>{r.status}</strong>
-                  </span>
+                  <span>{r.name}</span>
+                  <CheckResult status={r.status} />
                 </summary>
                 <div className="stack">
                   <p>
@@ -98,7 +115,7 @@ function Diagnostics({ close }: Dismiss) {
                     <br />
                     {r.remedy}
                   </p>
-                  <time className="muted" dateTime={r.at}>
+                  <time className="muted mono" dateTime={r.at}>
                     {stamp(r.at)}
                   </time>
                 </div>
@@ -258,10 +275,10 @@ function Backups({ repo, close }: Dismiss & { repo: DurableRepository }) {
         <section className="stack">
           <h3>Keep a private copy</h3>
           <p>
-            This unencrypted JSON file includes private plans, financial records, history and available
-            photos. Anyone with the file can read it.
+            <strong>Anyone with the file can read it.</strong> This unencrypted JSON backup includes
+            plans, financial records, history and available photos.
           </p>
-          <button className="btn" disabled={busy} onClick={download}>
+          <button className={plan || point ? 'btn' : 'btn primary'} disabled={busy} onClick={download}>
             <Download size={18} aria-hidden />
             Download backup
           </button>
@@ -471,7 +488,7 @@ export default function RecoveryTools() {
     <section className="setting-group stack">
       <h3>Data and checks</h3>
       {durable && !s.demo ? (
-        <button className="btn between" onClick={() => setPanel('backup')}>
+        <button className="btn settings-route" onClick={() => setPanel('backup')}>
           <Archive aria-hidden size={20} />
           Backup and recovery
           <ChevronRight aria-hidden size={18} />
@@ -479,7 +496,7 @@ export default function RecoveryTools() {
       ) : (
         <p className="muted">Backups are available in your saved personal planner.</p>
       )}
-      <button className="btn between" onClick={() => setPanel('diagnostics')}>
+      <button className="btn settings-route" onClick={() => setPanel('diagnostics')}>
         <Stethoscope aria-hidden size={20} />
         Diagnostics
         <ChevronRight aria-hidden size={18} />

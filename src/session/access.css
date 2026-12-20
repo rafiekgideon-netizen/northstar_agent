@@ -1,0 +1,139 @@
+/* First visit uses the same reading order in compact and wide layouts. */
+.session-banner.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--gutter);
+  padding: var(--inset);
+  gap: var(--spacing);
+}
+.session-banner > :is(button, p) {
+  text-align: start;
+  min-width: 0;
+  padding: 8px;
+  border-radius: var(--radius-key);
+  color: var(--color-secondary);
+  align-content: center;
+}
+.session-banner > button,
+.settings .settings-route {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: start;
+  gap: 8px;
+}
+.session-banner > button:first-child {
+  background: var(--color-selected);
+  color: var(--color-ink);
+}
+.session-banner strong {
+  display: block;
+  font: var(--key-label);
+  color: var(--color-ink);
+}
+.session-banner small {
+  display: block;
+  line-height: 1.4;
+  color: var(--color-secondary);
+}
+.session-banner button:focus-visible {
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .session-banner > button:hover {
+    background: var(--color-surface-2);
+    box-shadow: inset 0 0 0 1px var(--color-control);
+  }
+}
+@media (min-width: 760px) and (max-width: 939px), (min-width: 1040px) {
+  .session-banner.panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .session-banner > button {
+    align-content: start;
+    align-items: start;
+    padding: var(--gap);
+  }
+  .session-banner svg {
+    margin-top: 2px;
+  }
+}
+
+.account-entry {
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 6svh) var(--gutter) max(env(safe-area-inset-bottom), 32px);
+  max-width: 30rem;
+  gap: var(--gutter);
+}
+.account-entry .brand {
+  margin-bottom: var(--gap);
+}
+.account-entry form {
+  gap: var(--gutter);
+}
+.account-entry .field {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.account-entry .field input {
+  font-weight: 400;
+}
+.account-help,
+.app-availability [role='status'] span,
+.app-availability details p {
+  display: block;
+  font-size: .875rem;
+  color: var(--color-secondary);
+  margin-top: var(--spacing);
+}
+.account-notice {
+  background: var(--color-surface-2);
+  border-radius: var(--radius-key);
+  padding: var(--gap);
+}
+.account-totals > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing) var(--gap);
+  padding-block: 8px;
+  border-bottom: var(--rule);
+}
+.account-totals dt {
+  color: var(--color-secondary);
+}
+.account-totals dd {
+  margin-inline-start: auto;
+  font: var(--metric);
+  font-size: 1rem;
+}
+.account-totals > div:nth-child(-n+2) dt {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.settings .setting-summary {
+  gap: 8px;
+}
+.settings .session-line {
+  padding: 0;
+}
+.settings .sync-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing) var(--gap);
+}
+.pending-comparison details {
+  border-top: var(--rule);
+}
+.pending-comparison li {
+  color: var(--color-secondary);
+  padding-block: 8px;
+  border-top: 1px solid var(--color-hairline);
+}
+.settings .app-availability summary {
+  font-weight: 700;
+}
+.app-availability details strong {
+  color: var(--color-ink);
+}

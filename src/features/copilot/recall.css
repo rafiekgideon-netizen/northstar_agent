@@ -37,7 +37,10 @@
   line-height: 1.333;
 }
 .rc-warning {
-  font-weight: 700;
+  font-weight: 500;
+  color: var(--color-ink);
+  padding-bottom: 10px;
+  border-bottom: var(--rule);
 }
 .rc-cash {
   font: var(--metric);
@@ -74,3 +77,9 @@
     background: var(--color-selected);
   }
 }
+
+.rc-panel .rc-number[data-over='true'] { color: var(--color-negative); }
+.rc-panel .rc-facts > p:not(.rc-warning, .rc-cash) { font-size: .9375rem; color: var(--color-secondary); }
+.rc-panel .rc-scenario { padding: 12px; background: var(--color-surface-1); border-radius: var(--radius-key); }
+.rc-panel .rc-scenario h4 { color: var(--color-budget); }
+.rc-panel .rc-group > p { max-inline-size: 66ch; }

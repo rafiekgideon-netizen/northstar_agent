@@ -94,6 +94,7 @@ function Studio({ period }: { period: Period }) {
   const abort = () => { writing.current?.abort() }
   useEffect(() => () => abort(), [])
   const picker = useRef<HTMLInputElement>(null)
+  const layerHeading = useRef<HTMLHeadingElement>(null)
   const items = sorted(s.data.boardItems, period.key)
   const activeIndex = items.findIndex(i => i.id === view.selectedItemId)
   const active = items[activeIndex]
@@ -260,6 +261,11 @@ function Studio({ period }: { period: Period }) {
                 <NotebookPen size={19} aria-hidden/>Add note
               </button>
             </>}
+            {items.length > 0 && <button className="icon-btn vb-show-layers" aria-label="Go to layers" title="Go to layers"
+              onClick={() => {
+                layerHeading.current?.focus({ preventScroll: true })
+                layerHeading.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+              }}><Layers size={20}/></button>}
             {items.length > 0 && <button className="icon-btn" title="Full-screen preview" aria-label="Full-screen preview"
               onClick={() => modal({ kind: 'preview' })}><Maximize size={20}/></button>}
           </div>
@@ -274,15 +280,17 @@ function Studio({ period }: { period: Period }) {
               </div>
             )}
           </div>
-          {items.length > 0 && <div className="vb-tools vb-zoom">
-            <button className="icon-btn" aria-label="Zoom out" disabled={view.zoom <= .5} onClick={() => zoomBy(-.25)}><Minus size={18}/></button>
-            <span className="mono">{Math.round(view.zoom * 100)}%</span>
-            <button className="icon-btn" aria-label="Zoom in" disabled={view.zoom >= 2} onClick={() => zoomBy(.25)}><Plus size={18}/></button>
+          {items.length > 0 && <div className="vb-tools vb-zoom" role="group" aria-label="Canvas view">
+            <div className="vb-magnify">
+              <button className="icon-btn" aria-label="Zoom out" disabled={view.zoom <= .5} onClick={() => zoomBy(-.25)}><Minus size={18}/></button>
+              <span className="mono">{Math.round(view.zoom * 100)}%</span>
+              <button className="icon-btn" aria-label="Zoom in" disabled={view.zoom >= 2} onClick={() => zoomBy(.25)}><Plus size={18}/></button>
+            </div>
             <button className="btn ghost" onClick={() => changeView({ ...fit, selectedItemId: view.selectedItemId })}>
               <Scan size={18} aria-hidden/>Fit
             </button>
-            <button className="icon-btn" title="Pan when zoomed in" aria-label="Pan board" disabled={view.zoom <= 1} aria-pressed={pan}
-              onClick={() => setPan(!pan)}><Hand size={19}/></button>
+            <button className="btn ghost" title="Pan when zoomed in" aria-label="Pan board" disabled={view.zoom <= 1} aria-pressed={pan && view.zoom > 1}
+              onClick={() => setPan(!pan)}><Hand size={19} aria-hidden/>Pan</button>
           </div>}
           {pan && <div className="vb-fields">
             <NumberField label="Pan X (%)" value={Number((view.centreX * 100).toFixed(2))}
@@ -300,9 +308,9 @@ function Studio({ period }: { period: Period }) {
         <section className="vb-tray stack" aria-label="Board tools">
           {readOnly && <p className="muted">2027 is in review. Explore your saved layout.</p>}
           {!!active && <div className="stack vb-selected">
-            <div className="between">
+            <div className="between vb-layer-title">
               <h2>{active.kind === 'photo' ? 'Photo' : 'Note'}</h2>
-              <span className="mono">{active.rotationDeg}°</span>
+              <span className="mono">Layer {activeIndex + 1} · Tilt {active.rotationDeg}°</span>
             </div>
             <p className="vb-text">{activeText}</p>
             {!readOnly && <>
@@ -327,7 +335,7 @@ function Studio({ period }: { period: Period }) {
           </div>}
           {items.length > 0 && <div className="vb-layers stack">
             <div className="between">
-              <h2>Layers</h2>
+              <h2 ref={layerHeading} tabIndex={-1}>Layers</h2>
               {!readOnly && <button className="btn ghost" onClick={() => modal({ kind: 'fill', layout: fillLayout(items) })}>
                 <Grid2x2 size={18} aria-hidden/>Fill Board
               </button>}

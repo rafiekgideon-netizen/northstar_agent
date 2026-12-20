@@ -135,6 +135,19 @@ function Workspace({
   const { repo, offset } = space
   const s = useSyncExternalStore(repo.subscribe, repo.getSnapshot, repo.getSnapshot)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const receipt = useRef<HTMLElement>(null)
+  const returnTo = useRef<HTMLElement | null>(null)
+  const dismissNotice = useCallback(() => {
+    // Return a keyboard user to their work only when the departing notice has focus.
+    if (receipt.current?.contains(document.activeElement)) {
+      const prior = returnTo.current
+      const target = prior?.isConnected && !prior.matches(':disabled')
+        ? prior : document.querySelector<HTMLElement>('main')
+      target?.focus({ preventScroll: true })
+    }
+    returnTo.current = null
+    setNotice(null)
+  }, [])
   const [win, setWin] = useState<Receipt | null>(null)
   const [theme, setTheme] = useState<Theme>(personal.preferences.theme)
   // Keep the sheet top layer, browser chrome and native inputs in the same tab theme.
@@ -224,9 +237,9 @@ function Workspace({
   }, [repo, offset, durable])
   useEffect(() => {
     if (!notice) return
-    const id = window.setTimeout(() => setNotice(null), notice.undo ? 10000 : 5200)
+    const id = window.setTimeout(dismissNotice, notice.undo ? 10000 : 5200)
     return () => clearTimeout(id)
-  }, [notice])
+  }, [notice, dismissNotice])
   useEffect(() => {
     if (!win) return
     const id = window.setTimeout(() => setWin(null), 540)
@@ -311,7 +324,18 @@ function Workspace({
       <div key={space.instance}>{children}</div>
       <div className="live">
         {notice && (
-          <aside className="toast" role="status" aria-atomic="true" data-feedback={win ? 'paid' : 'normal'}>
+          <aside
+            ref={receipt}
+            className="toast"
+            role="status"
+            aria-atomic="true"
+            data-feedback={win ? 'paid' : 'normal'}
+            onFocusCapture={({ relatedTarget, currentTarget }) => {
+              if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) {
+                returnTo.current = relatedTarget === document.body ? null : relatedTarget
+              }
+            }}
+          >
             <Check size={17} aria-hidden />
             <span>{notice.message}</span>
             {notice.undo && (
@@ -320,7 +344,7 @@ function Workspace({
                 Undo
               </button>
             )}
-            <button className="icon-btn" aria-label="Dismiss message" onClick={() => setNotice(null)}>
+            <button className="icon-btn" aria-label="Dismiss message" onClick={dismissNotice}>
               <X size={16} />
             </button>
           </aside>

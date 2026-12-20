@@ -551,19 +551,23 @@ export default function ReviewChanges({ initial, signal, send, request, onClose,
     </div>
   )
   return (
-    <div className="stack pilot" tabIndex={-1} ref={start}>
-      <div className="pilot-meta">
-        <span>{p.source === 'paste' ? 'Copy / Paste' : 'Local'}</span>
-        <time dateTime={p.referenceDate}>{prettyDate(p.referenceDate)} 2027 · SAST</time>
-      </div>
-      {request && <p className="pilot-request">{request}</p>}
+    <div className="stack pilot pilot-review" tabIndex={-1} ref={start}>
       <div className="pilot-meta">
         <strong>Preview only</strong>
         <span role="status">
           {posting ? 'Saving selected changes…' : selected.length + ' of ' + rows.length + ' selected'}
         </span>
       </div>
-      <small className="muted">Only selected changes will apply. The rest will be discarded.</small>
+      <div className="pilot-meta pilot-source">
+        {request ? (
+          <details className="pilot-request">
+            <summary>{p.source === 'paste' ? 'Copy / Paste' : 'Local'} · Original request</summary>
+            <p>{request}</p>
+          </details>
+        ) : <span>{p.source === 'paste' ? 'Copy / Paste' : 'Local'}</span>}
+        <time dateTime={p.referenceDate}>{prettyDate(p.referenceDate)} 2027 · SAST</time>
+      </div>
+      <small className="muted">Approval discards unchecked changes.</small>
       {!current && !posting && (
         <p className="error" role="alert">
           {newDay

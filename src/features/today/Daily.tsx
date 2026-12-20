@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import {
   CalendarClock,
   Check,
@@ -180,6 +180,7 @@ export function EditSheet({
 }) {
   const { s, selectDate } = usePlanner()
   const apply = useCalendarAction()
+  const formId = useId()
   const [initial] = useState(() => initialValues(s, o))
   const [v, set] = useState(initial)
   const [issue, setIssue] = useState('')
@@ -275,8 +276,48 @@ export function EditSheet({
     )
   const title = o ? 'Edit entry' : 'Quick capture'
   return (
-    <Sheet title={title} dirty={v !== initial} onClose={close}>
-      <form className="da-stack da-editor" autoComplete="off" onSubmit={save}>
+    <Sheet
+      title={title}
+      dirty={v !== initial}
+      onClose={close}
+      footer={
+        <div className="da-spread da-save">
+          {locked ? (
+            <button type="button" className="btn" onClick={close}>
+              Done
+            </button>
+          ) : (
+            <>
+              {deleting ? (
+                <button className="btn" type="button" onClick={() => setDeleting(false)}>
+                  Keep
+                </button>
+              ) : o ? (
+                <button
+                  className="btn ghost danger"
+                  type="button"
+                  onClick={() => {
+                    setDeleting(true)
+                    setIssue('')
+                  }}
+                >
+                  <Trash2 size={16} />
+                  Delete
+                </button>
+              ) : (
+                <button type="button" className="btn ghost" onClick={close}>
+                  Cancel
+                </button>
+              )}
+              <button type="submit" form={formId} className={deleting ? 'btn danger' : 'btn primary'}>
+                {deleting ? 'Confirm delete' : review ? 'Keep anyway' : o ? 'Save changes' : 'Save ' + v.kind}
+              </button>
+            </>
+          )}
+        </div>
+      }
+    >
+      <form id={formId} className="da-stack da-editor" autoComplete="off" onSubmit={save}>
         {locked && (
           <p className="da-note">
             {s.phase === 'review'
@@ -607,40 +648,6 @@ export function EditSheet({
             )}
           </div>
         )}
-        <div className="da-spread da-save">
-          {locked ? (
-            <button type="button" className="btn" onClick={close}>
-              Done
-            </button>
-          ) : (
-            <>
-              {deleting ? (
-                <button className="btn" type="button" onClick={() => setDeleting(false)}>
-                  Keep
-                </button>
-              ) : o ? (
-                <button
-                  className="btn ghost danger"
-                  type="button"
-                  onClick={() => {
-                    setDeleting(true)
-                    setIssue('')
-                  }}
-                >
-                  <Trash2 size={16} />
-                  Delete
-                </button>
-              ) : (
-                <button type="button" className="btn ghost" onClick={close}>
-                  Cancel
-                </button>
-              )}
-              <button type="submit" className={deleting ? 'btn danger' : 'btn primary'}>
-                {deleting ? 'Confirm delete' : review ? 'Keep anyway' : o ? 'Save changes' : 'Save ' + v.kind}
-              </button>
-            </>
-          )}
-        </div>
       </form>
     </Sheet>
   )
@@ -690,7 +697,7 @@ function FocusButtons({ o, close }: { o: Occurrence; close?: () => void }) {
         </p>
       )}
       <div className="da-pair">
-        <button className="btn" onClick={() => begin(25)}>
+        <button className="btn primary" onClick={() => begin(25)}>
           <Play size={15} />
           Start 25 min
         </button>
@@ -730,7 +737,7 @@ function TimerControls({ close }: { close?: () => void }) {
   return (
     <div className="da-stack">
       <p className="da-name">{fields(s, o).title}</p>
-      <div className="da-spread">
+      <div className="da-spread da-countdown">
         <strong role="timer" className="da-timer">
           {clock(remaining)}
         </strong>
@@ -879,7 +886,10 @@ export function ActionRow({
             <span className="da-context">{f.notes}</span>
           ) : null}
         </span>
-        <span className="da-time">{showTime(o)}</span>
+        <span className="da-time">
+          {next && <span className="da-next-label">Next</span>}
+          {showTime(o)}
+        </span>
       </button>
       {timingThis || canStart ? (
         <button className="da-play" aria-label={'Focus on ' + f.title} onClick={() => show('focus')}>
@@ -898,7 +908,7 @@ export function ActionRow({
           ) : (
             <div className="da-stack">
               <h3>{f.title}</h3>
-              <p className="da-note">The timer measures elapsed work. You confirm completion when you finish.</p>
+              <p className="da-note">Only elapsed minutes count. When you finish, choose whether to mark the task done.</p>
               <FocusButtons o={o} close={() => show(null)} />
             </div>
           )}

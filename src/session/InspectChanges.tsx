@@ -94,7 +94,7 @@ export function InspectChanges({ repo }: { repo: DurableRepository }) {
     }
   }
   return (
-    <div className="stack">
+    <div className="stack pending-comparison">
       <button className="btn" onClick={refresh}>
         {items.length ? 'Refresh comparison' : 'Compare saved versions'}
       </button>

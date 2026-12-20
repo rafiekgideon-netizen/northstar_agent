@@ -82,6 +82,14 @@ export default function CommandBar({ mode, onClose, gate, introduce }: Props) {
   const [redacted, setRedacted] = useState<string | null>(null)
   const [raw, setRaw] = useState('')
   const pasted = useRef<HTMLTextAreaElement>(null)
+  const validate = useRef<HTMLButtonElement>(null)
+  // The new inline alert can push the focused action below the sheet viewport.
+  // Keep the input, ERROR expression and keyboard position intact.
+  useLayoutEffect(() => {
+    if (bridge && error && validate.current === document.activeElement) {
+      validate.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+    }
+  }, [bridge, error])
   const generatePlan = useRef<HTMLButtonElement>(null)
   const output = useRef<HTMLTextAreaElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -370,6 +378,7 @@ export default function CommandBar({ mode, onClose, gate, introduce }: Props) {
               {warning}
               <button
                 className="btn primary"
+                ref={validate}
                 disabled={!raw.trim()}
                 onClick={() => {
                   const send = begin()
