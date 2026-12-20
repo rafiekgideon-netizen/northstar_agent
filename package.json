@@ -1,0 +1,60 @@
+{
+  "name": "northstar-27",
+  "private": true,
+  "version": "3.0.0-rc.2",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack && node scripts/prepare-shell.mjs",
+    "start": "next start",
+    "icons": "node scripts/build-icons.mjs",
+    "lint": "eslint app src/ui src/features src/session src/shell backend unit e2e scripts --ext .ts,.tsx,.mjs",
+    "typecheck": "tsc --noEmit",
+    "contract": "tsc -p tsconfig.contract.json && node scripts/schemas.mjs --check && node --test \"dist/tests/*.test.js\"",
+    "test": "node --import tsx --test --test-concurrency=2 \"unit/*.test.ts\"",
+    "e2e": "playwright test",
+    "verify": "npm run icons && npm run contract && npm run typecheck && npm run lint && npm test && npm run test:schemas && npm run build && npm run verify:release && npm run e2e",
+    "verify:release": "node scripts/verify-release.mjs && node scripts/check-worker.mjs",
+    "prebuild": "node scripts/prepare-proposal.mjs --check && node scripts/prepare-reader.mjs",
+    "predev": "node scripts/prepare-reader.mjs",
+    "test:reader": "node scripts/prepare-reader.mjs && node scripts/test-reader.mjs",
+    "test:server": "node --import tsx --test --test-concurrency=1 backend/tests/*.test.ts",
+    "test:storage": "node unit/durable-browser.mjs && node unit/recovery-browser.mjs",
+    "test:schemas": "node src/features/recovery/schema.mjs --check && node backend/tests/extensions-schema.mjs --check && node scripts/prepare-proposal.mjs --check"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "dexie": "4.4.7",
+    "lucide-react": "1.94.0",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.2",
+    "eslint-config-next": "16.5.3",
+    "fake-indexeddb": "6.2.9",
+    "pdfjs-dist": "6.5.438",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "6.1.2",
+    "ts-json-schema-generator": "3.0.0",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  }
+}
